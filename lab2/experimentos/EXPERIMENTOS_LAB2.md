@@ -156,7 +156,7 @@
 2. Adição de rotas para `172.16.1.0/24`: em `tux63` via `172.16.60.254`; em `tux64` e `tux62` via `172.16.61.254`.
 3. **Verificação de conectividade (`exp4_tux63_all_ifaces.pcapng`)**: `tux63` pingou todas as interfaces (`172.16.60.254`, `172.16.61.253`, `172.16.61.1`, `172.16.61.254`, `172.16.1.69`) com 0% perda.
 4. **ICMP Redirect e Traceroute**:
-   - Com `accept_redirects=0` e rota de `tux62` para `172.16.60.0/24` via `RC` (`172.16.61.254`): `exp4_tux62_no_redirect_ping.pcapng` mostra o `RC` a enviar *ICMP Redirect* em todos os pings, mas `tux62` ignora-os e continua a enviar ao MAC do `RC` (`74:4d:28:eb:23:fc`). O `traceroute` (`exp4_tux62_no_redirect_tr.pcapng`) apresenta **3 saltos**: `172.16.61.254 → 172.16.61.253 → 172.16.60.1`.
+   - Com `accept_redirects=0` e rota de `tux62` para `172.16.60.0/24` via `RC` (`172.16.61.254`): `exp4_tux62_no_redirect_ping.pcapng` mostra o `RC` a enviar *ICMP Redirect* nos pedidos seguintes (`seq 2–4`), mas `tux62` ignora-os e continua a enviar ao MAC do `RC` (`74:4d:28:eb:23:fc`). O `traceroute` (`exp4_tux62_no_redirect_tr.pcapng`) apresenta **3 saltos**: `172.16.61.254 → 172.16.61.253 → 172.16.60.1`.
    - Com rota direta via `tux64` (`172.16.61.253`), o `traceroute` (`exp4_tux62_via_tux64_tr.pcapng`) reduz para **2 saltos**: `172.16.61.253 → 172.16.60.1`.
    - Com `accept_redirects=1` e rota via `RC` (`exp4_tux62_with_redirect.pcapng`), após o *ICMP Redirect (New nexthop: 172.16.61.253)* no `seq=3`, os pings seguintes (`seq=4, 5`) saem diretamente para o MAC do `tux64` (`ec:75:0c:c2:3d:00`) e o RTT cai de `0.582 ms` para `0.507 ms`.
 5. **NAT Ativo vs. Desativado**:

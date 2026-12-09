@@ -34,7 +34,8 @@ gcc -Wall -Wextra -Werror -O2 download.c -o download
 ./download ftp://ftp.netlab.fe.up.pt/pipe.txt
 ./download ftp://ftp.netlab.fe.up.pt/pub/teste.txt
 ./download ftp://ftp.netlab.fe.up.pt/pub/ubuntu-26.04-desktop-amd64.iso
-./download ftp://rcom:rcom@ftp.netlab.fe.up.pt/var/ftp/pub/teste.txt
+./download ftp://rcom:rcom@ftp.netlab.fe.up.pt/var/ftp/pipe.txt
+./download ftp://rcom:rcom@ftp.netlab.fe.up.pt/var/ftp/pub/pub/teste.txt
 ```
 
 ### Public Test Servers
