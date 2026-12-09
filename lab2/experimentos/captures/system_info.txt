@@ -1,0 +1,176 @@
+========================================
+Tux63
+--- ifconfig ---
+if_e1: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
+        inet 172.16.60.1  netmask 255.255.255.0  broadcast 0.0.0.0
+        ether 8c:90:2d:fd:9a:47  txqueuelen 1000  (Ethernet)
+        RX packets 436351  bytes 659405357 (659.4 MB)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 58245  bytes 3893445 (3.8 MB)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+if_e2: flags=4099<UP,BROADCAST,MULTICAST>  mtu 1500
+        ether 8c:90:2d:fd:a5:dd  txqueuelen 1000  (Ethernet)
+        RX packets 0  bytes 0 (0.0 B)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 0  bytes 0 (0.0 B)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+if_mng: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
+        inet 10.227.20.63  netmask 255.255.255.0  broadcast 10.227.20.255
+        inet6 fe80::5ef9:ddff:fe70:9994  prefixlen 64  scopeid 0x20<link>
+        ether 5c:f9:dd:70:99:94  txqueuelen 1000  (Ethernet)
+        RX packets 683913  bytes 187155624 (187.1 MB)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 111677  bytes 34729882 (34.7 MB)
+        TX errors 0  dropped 1 overruns 0  carrier 0  collisions 0
+        device interrupt 20  memory 0xf7e00000-f7e20000  
+
+--- route -n ---
+Kernel IP routing table
+Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
+0.0.0.0         10.227.20.254   0.0.0.0         UG    0      0        0 if_mng
+10.227.20.0     0.0.0.0         255.255.255.0   U     0      0        0 if_mng
+169.254.0.0     0.0.0.0         255.255.0.0     U     1000   0        0 if_mng
+172.16.1.0      172.16.60.254   255.255.255.0   UG    0      0        0 if_e1
+172.16.60.0     0.0.0.0         255.255.255.0   U     0      0        0 if_e1
+172.16.61.0     172.16.60.254   255.255.255.0   UG    0      0        0 if_e1
+172.17.0.0      0.0.0.0         255.255.0.0     U     0      0        0 docker0
+--- arp -a ---
+ns1.netlab.fe.up.pt (10.227.20.3) at bc:24:11:e7:5e:5b [ether] on if_mng
+tux61.netlab.fe.up.pt (10.227.20.61) at <incomplete> on if_mng
+tux62.netlab.fe.up.pt (10.227.20.62) at 5c:f9:dd:70:a7:48 [ether] on if_mng
+fog.netlab.fe.up.pt (10.227.20.223) at bc:24:11:f8:0d:71 [ether] on if_mng
+ftp.netlab.fe.up.pt (10.227.20.4) at bc:24:11:79:82:65 [ether] on if_mng
+? (10.227.20.213) at bc:24:11:6f:7d:9d [ether] on if_mng
+dns.netlab.fe.up.pt (10.227.20.2) at bc:24:11:f5:a2:54 [ether] on if_mng
+? (172.16.60.254) at ec:75:0c:c2:17:49 [ether] on if_e1
+web.netlab.fe.up.pt (10.227.20.8) at bc:24:11:ef:33:8e [ether] on if_mng
+? (10.227.20.173) at 04:92:26:66:b5:64 [ether] on if_mng
+tux64.netlab.fe.up.pt (10.227.20.64) at 5c:f9:dd:70:a8:14 [ether] on if_mng
+_gateway (10.227.20.254) at e4:8d:8c:20:25:c8 [ether] on if_mng
+--- /etc/resolv.conf ---
+nameserver 10.227.20.3
+--- sysctl ---
+net.ipv4.ip_forward = 0
+net.ipv4.icmp_echo_ignore_broadcasts = 0
+net.ipv4.conf.if_e1.accept_redirects = 1
+========================================
+Tux64
+--- ifconfig ---
+if_e1: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
+        inet 172.16.60.254  netmask 255.255.255.0  broadcast 0.0.0.0
+        ether ec:75:0c:c2:17:49  txqueuelen 1000  (Ethernet)
+        RX packets 58190  bytes 3889061 (3.8 MB)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 181480  bytes 642666114 (642.6 MB)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+if_e2: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
+        inet 172.16.61.253  netmask 255.255.255.0  broadcast 0.0.0.0
+        inet6 fe80::ee75:cff:fec2:3d00  prefixlen 64  scopeid 0x20<link>
+        ether ec:75:0c:c2:3d:00  txqueuelen 1000  (Ethernet)
+        RX packets 435769  bytes 659424442 (659.4 MB)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 57878  bytes 3842116 (3.8 MB)
+        TX errors 0  dropped 12 overruns 0  carrier 0  collisions 0
+
+if_mng: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
+        inet 10.227.20.64  netmask 255.255.255.0  broadcast 10.227.20.255
+        inet6 fe80::5ef9:ddff:fe70:a814  prefixlen 64  scopeid 0x20<link>
+        ether 5c:f9:dd:70:a8:14  txqueuelen 1000  (Ethernet)
+        RX packets 559724  bytes 40407837 (40.4 MB)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 72954  bytes 8566476 (8.5 MB)
+        TX errors 0  dropped 1 overruns 0  carrier 0  collisions 0
+        device interrupt 20  memory 0xf7e00000-f7e20000  
+
+--- route -n ---
+Kernel IP routing table
+Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
+0.0.0.0         10.227.20.254   0.0.0.0         UG    0      0        0 if_mng
+10.227.20.0     0.0.0.0         255.255.255.0   U     0      0        0 if_mng
+169.254.0.0     0.0.0.0         255.255.0.0     U     1000   0        0 if_mng
+172.16.1.0      172.16.61.254   255.255.255.0   UG    0      0        0 if_e2
+172.16.60.0     0.0.0.0         255.255.255.0   U     0      0        0 if_e1
+172.16.61.0     0.0.0.0         255.255.255.0   U     0      0        0 if_e2
+172.17.0.0      0.0.0.0         255.255.0.0     U     0      0        0 docker0
+--- arp -a ---
+? (172.16.60.1) at 8c:90:2d:fd:9a:47 [ether] on if_e1
+web.netlab.fe.up.pt (10.227.20.8) at bc:24:11:ef:33:8e [ether] on if_mng
+tux62.netlab.fe.up.pt (10.227.20.62) at 5c:f9:dd:70:a7:48 [ether] on if_mng
+tux63.netlab.fe.up.pt (10.227.20.63) at 5c:f9:dd:70:99:94 [ether] on if_mng
+? (172.16.61.254) at 74:4d:28:eb:23:fc [ether] on if_e2
+tux61.netlab.fe.up.pt (10.227.20.61) at <incomplete> on if_mng
+? (10.227.20.173) at 04:92:26:66:b5:64 [ether] on if_mng
+? (10.227.20.213) at bc:24:11:6f:7d:9d [ether] on if_mng
+? (172.16.61.1) at 8c:90:2d:fd:a6:09 [ether] on if_e2
+dns.netlab.fe.up.pt (10.227.20.2) at bc:24:11:f5:a2:54 [ether] on if_mng
+_gateway (10.227.20.254) at e4:8d:8c:20:25:c8 [ether] on if_mng
+ns1.netlab.fe.up.pt (10.227.20.3) at bc:24:11:e7:5e:5b [ether] on if_mng
+fog.netlab.fe.up.pt (10.227.20.223) at bc:24:11:f8:0d:71 [ether] on if_mng
+ftp.netlab.fe.up.pt (10.227.20.4) at bc:24:11:79:82:65 [ether] on if_mng
+--- /etc/resolv.conf ---
+nameserver 10.227.20.3
+--- sysctl ---
+net.ipv4.ip_forward = 1
+net.ipv4.icmp_echo_ignore_broadcasts = 0
+net.ipv4.conf.if_e1.accept_redirects = 1
+========================================
+Tux62
+--- ifconfig ---
+if_e1: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
+        inet 172.16.61.1  netmask 255.255.255.0  broadcast 0.0.0.0
+        ether 8c:90:2d:fd:a6:09  txqueuelen 1000  (Ethernet)
+        RX packets 211878  bytes 320483880 (320.4 MB)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 13396  bytes 893413 (893.4 KB)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+if_e2: flags=4099<UP,BROADCAST,MULTICAST>  mtu 1500
+        ether 8c:90:2d:fd:b1:5e  txqueuelen 1000  (Ethernet)
+        RX packets 0  bytes 0 (0.0 B)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 0  bytes 0 (0.0 B)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+if_mng: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
+        inet 10.227.20.62  netmask 255.255.255.0  broadcast 10.227.20.255
+        inet6 fe80::5ef9:ddff:fe70:a748  prefixlen 64  scopeid 0x20<link>
+        ether 5c:f9:dd:70:a7:48  txqueuelen 1000  (Ethernet)
+        RX packets 557475  bytes 38359819 (38.3 MB)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 72685  bytes 8594525 (8.5 MB)
+        TX errors 0  dropped 1 overruns 0  carrier 0  collisions 0
+        device interrupt 20  memory 0xf7e00000-f7e20000  
+
+--- route -n ---
+Kernel IP routing table
+Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
+0.0.0.0         10.227.20.254   0.0.0.0         UG    0      0        0 if_mng
+10.227.20.0     0.0.0.0         255.255.255.0   U     0      0        0 if_mng
+169.254.0.0     0.0.0.0         255.255.0.0     U     1000   0        0 if_mng
+172.16.1.0      172.16.61.254   255.255.255.0   UG    0      0        0 if_e1
+172.16.60.0     172.16.61.253   255.255.255.0   UG    0      0        0 if_e1
+172.16.61.0     0.0.0.0         255.255.255.0   U     0      0        0 if_e1
+172.17.0.0      0.0.0.0         255.255.0.0     U     0      0        0 docker0
+--- arp -a ---
+? (172.16.61.253) at ec:75:0c:c2:3d:00 [ether] on if_e1
+ftp.netlab.fe.up.pt (10.227.20.4) at bc:24:11:79:82:65 [ether] on if_mng
+_gateway (10.227.20.254) at e4:8d:8c:20:25:c8 [ether] on if_mng
+ns1.netlab.fe.up.pt (10.227.20.3) at bc:24:11:e7:5e:5b [ether] on if_mng
+tux63.netlab.fe.up.pt (10.227.20.63) at 5c:f9:dd:70:99:94 [ether] on if_mng
+tux64.netlab.fe.up.pt (10.227.20.64) at 5c:f9:dd:70:a8:14 [ether] on if_mng
+? (10.227.20.213) at bc:24:11:6f:7d:9d [ether] on if_mng
+web.netlab.fe.up.pt (10.227.20.8) at bc:24:11:ef:33:8e [ether] on if_mng
+? (10.227.20.173) at 04:92:26:66:b5:64 [ether] on if_mng
+dns.netlab.fe.up.pt (10.227.20.2) at bc:24:11:f5:a2:54 [ether] on if_mng
+fog.netlab.fe.up.pt (10.227.20.223) at bc:24:11:f8:0d:71 [ether] on if_mng
+tux61.netlab.fe.up.pt (10.227.20.61) at <incomplete> on if_mng
+? (172.16.61.254) at 74:4d:28:eb:23:fc [ether] on if_e1
+--- /etc/resolv.conf ---
+nameserver 10.227.20.3
+--- sysctl ---
+net.ipv4.ip_forward = 0
+net.ipv4.icmp_echo_ignore_broadcasts = 0
+net.ipv4.conf.if_e1.accept_redirects = 1

@@ -1,1 +1,8 @@
 moodle/
+RCOM_ref/
+RCOM/
+*.o
+lab2/download
+lab2/download_asan
+lab2/*.zip
+RCOM_Relatorio_Lab2_exp4_5_6.pdf

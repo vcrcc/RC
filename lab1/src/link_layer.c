@@ -358,7 +358,7 @@ static int stuffed_trama_tamanho(unsigned char *buf_destino,
   buf_destino[1] = A_TX;
   if (txSequenceNumber == 0) {
     buf_destino[2] = C_I_0;
-  } else if (txSequenceNumber == 1) {
+  } else {
     buf_destino[2] = C_I_1;
   }
   buf_destino[3] = buf_destino[1] ^ buf_destino[2];

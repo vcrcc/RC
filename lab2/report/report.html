@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<title>Relatório Lab 2 — Redes de Computadores (FEUP)</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 10.5mm 12mm 11.5mm 12mm;
+    @bottom-right {
+      content: counter(page) " / " counter(pages);
+      font-family: "Liberation Serif", "Times New Roman", Georgia, serif;
+      font-size: 8.5pt;
+      color: #555;
+    }
+    @bottom-left {
+      content: "FEUP — Redes de Computadores (3LEIC06) — Relatório Lab 2";
+      font-family: "Liberation Serif", "Times New Roman", Georgia, serif;
+      font-size: 8.5pt;
+      color: #555;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Liberation Serif", "Times New Roman", Georgia, serif;
+    font-size: 11pt;
+    line-height: 1.17;
+    color: #111;
+    margin: 0;
+    padding: 0;
+    text-align: justify;
+    hyphens: auto;
+  }
+  .header {
+    text-align: center;
+    border-bottom: 1.4pt solid #1B365D;
+    padding-bottom: 4pt;
+    margin-bottom: 5pt;
+  }
+  .header h1 {
+    font-size: 14pt;
+    line-height: 1.15;
+    margin: 0 0 3pt 0;
+    color: #111;
+  }
+  .header .authors {
+    font-size: 10.5pt;
+    font-weight: bold;
+    margin: 0 0 1.5pt 0;
+  }
+  .header .meta {
+    font-size: 9pt;
+    color: #444;
+    margin: 0;
+  }
+  .abstract {
+    background: #F4F7FA;
+    border-left: 2.5pt solid #1B365D;
+    padding: 4pt 7pt;
+    margin: 4pt 0 6pt 0;
+    font-size: 10pt;
+    line-height: 1.16;
+  }
+  h2 {
+    font-size: 11.5pt;
+    color: #1B365D;
+    border-bottom: 0.7pt solid #CBD5E0;
+    padding-bottom: 1pt;
+    margin: 6pt 0 3pt 0;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+  h3 {
+    font-size: 11pt;
+    color: #1B365D;
+    margin: 5pt 0 2pt 0;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+  p {
+    margin: 0 0 3pt 0;
+  }
+  ul, ol {
+    margin: 1.5pt 0 3pt 0;
+    padding-left: 15pt;
+  }
+  li {
+    margin-bottom: 1.5pt;
+  }
+  code {
+    font-family: "Liberation Mono", "DejaVu Sans Mono", monospace;
+    font-size: 8.5pt;
+    background: #F1F5F9;
+    padding: 0 2pt;
+    border-radius: 2pt;
+  }
+  pre {
+    font-family: "Liberation Mono", "DejaVu Sans Mono", monospace;
+    font-size: 7.5pt;
+    line-height: 1.14;
+    background: #F8FAFC;
+    border: 0.5pt solid #CBD5E0;
+    border-radius: 2pt;
+    padding: 3pt 5pt;
+    margin: 2pt 0 4pt 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+    text-align: left;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 3pt 0 4pt 0;
+    font-size: 8.4pt;
+    line-height: 1.13;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  th, td {
+    border: 0.5pt solid #94A3B8;
+    padding: 2pt 3.5pt;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: #1B365D;
+    color: #fff;
+    font-weight: bold;
+  }
+  th code {
+    background: transparent;
+    color: #fff;
+    padding: 0;
+  }
+  tr:nth-child(even) td {
+    background: #F8FAFC;
+  }
+  .fig {
+    margin: 3pt 0 4pt 0;
+    text-align: center;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .fig img {
+    width: 91%;
+    height: auto;
+    border: 0.5pt solid #CBD5E0;
+    display: block;
+    margin: 0 auto;
+  }
+  .fig .cap {
+    font-size: 8.4pt;
+    color: #334155;
+    font-style: italic;
+    margin-top: 1.5pt;
+    text-align: center;
+  }
+  .qa-list {
+    margin: 1.5pt 0 3pt 0;
+    padding-left: 14pt;
+  }
+  .qa-list li {
+    margin-bottom: 1.5pt;
+  }
+  .svg-wrap {
+    margin: 3pt 0 4pt 0;
+    text-align: center;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .refs {
+    font-size: 9pt;
+    line-height: 1.15;
+    padding-left: 15pt;
+  }
+  .refs li { margin-bottom: 1pt; }
+  .small-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5pt;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .small-grid pre {
+    margin: 0;
+    font-size: 7pt;
+    line-height: 1.12;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Aplicação de Download FTP e Configuração e Estudo de uma Rede de Computadores</h1>
+  <p class="authors">Vasco Cabral (up202405343@up.pt) &bull; Francisco Torres (up202406332@up.pt)</p>
+  <p class="meta">Redes de Computadores (Turma 3LEIC06, Grupo 5 &mdash; Bancada 6) &mdash; Faculdade de Engenharia da Universidade do Porto (FEUP) &mdash; 2026/2027</p>
+</div>
+
+<div class="abstract">
+  <strong>Resumo &mdash;</strong> Este relatório documenta o Trabalho Laboratorial 2 de Redes de Computadores, composto por duas partes integradas. Na Parte 1 concebeu-se e implementou-se em C o cliente FTP <code>download</code> em modo passivo (RFC 959 e RFC 1738) usando sockets Berkeley e resolução DNS via <code>gethostbyname()</code>. Na Parte 2 configurou-se progressivamente a rede da Bancada 6 (<code>Y = 6</code>) em seis experiências: rede IP local e ARP, segmentação em duas <em>bridges</em> no switch MikroTik CRS326, router Linux em <code>tux64</code>, router comercial MikroTik RB3011UiAS com ICMP Redirect e NAT, serviço DNS e análise de ligações TCP com controlo de congestão. Todos os resultados experimentais são fundamentados por 21 capturas reais recolhidas na Bancada 6, demonstrando a transferência bem-sucedida de ficheiros de <code>ftp.netlab.fe.up.pt</code> e a partilha justa de largura de banda TCP (522,6 Mbps &rarr; 292,5 Mbps &rarr; 511,3 Mbps).
+</div>
+
+<h2>1. Introdução</h2>
+<p>O Trabalho Laboratorial 2 visa consolidar na prática o funcionamento coordenado de todas as camadas da pilha TCP/IP. Na <strong>Parte 1</strong> desenvolveu-se uma aplicação cliente em C capaz de descarregar um ficheiro único a partir de um URL FTP (<code>ftp://[&lt;user&gt;:&lt;password&gt;@]&lt;host&gt;/&lt;url-path&gt;</code>), separando a ligação TCP de controlo (porto 21) da ligação TCP de dados em modo passivo. Na <strong>Parte 2</strong> construiu-se passo a passo uma rede com duas sub-redes privadas (<code>172.16.60.0/24</code> e <code>172.16.61.0/24</code>), interligadas por um router Linux e ligadas à rede do laboratório (<code>172.16.1.0/24</code>) e à Internet através de um router comercial com NAT e servidor DNS (<code>10.227.20.3</code>), culminando na execução e análise de tráfego TCP/FTP da aplicação desenvolvida.</p>
+
+<h2>2. Parte 1 &mdash; Aplicação de Download FTP</h2>
+
+<h3>2.1. Arquitetura da Aplicação (<code>download.c</code>)</h3>
+<p>A aplicação segue uma arquitetura sequencial modular construída sobre os exemplos base <code>clientTCP.c</code> e <code>getip.c</code>, comunicando em modo binário (<code>TYPE I</code>) e modo passivo (<code>PASV</code>) segundo o RFC 959. Cada fase do protocolo está isolada numa função dedicada e, em caso de erro, o programa reporta explicitamente a fase onde ocorreu a falha, liberta os descritores de ficheiro/socket e remove eventuais ficheiros parciais com <code>unlink()</code>.</p>
+
+<div class="svg-wrap">
+  <svg width="680" height="78" viewBox="0 0 680 78" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#1B365D"/>
+      </marker>
+    </defs>
+    <g font-family="Liberation Sans, Arial, sans-serif" font-size="8.5" text-anchor="middle">
+      <rect x="4" y="10" width="84" height="36" rx="4" fill="#EEF4FA" stroke="#1B365D" stroke-width="1"/>
+      <text x="46" y="25" font-weight="bold" fill="#1B365D">1. parse_url</text>
+      <text x="46" y="38" fill="#334155">RFC 1738</text>
+      <line x1="88" y1="28" x2="104" y2="28" stroke="#1B365D" stroke-width="1.2" marker-end="url(#arr)"/>
+
+      <rect x="106" y="10" width="88" height="36" rx="4" fill="#EEF4FA" stroke="#1B365D" stroke-width="1"/>
+      <text x="150" y="25" font-weight="bold" fill="#1B365D">2. resolve_host</text>
+      <text x="150" y="38" fill="#334155">gethostbyname</text>
+      <line x1="194" y1="28" x2="210" y2="28" stroke="#1B365D" stroke-width="1.2" marker-end="url(#arr)"/>
+
+      <rect x="212" y="10" width="96" height="36" rx="4" fill="#E6F4EA" stroke="#1E6B3A" stroke-width="1"/>
+      <text x="260" y="25" font-weight="bold" fill="#1E6B3A">3. Controlo (:21)</text>
+      <text x="260" y="38" fill="#334155">220, USER, PASS</text>
+      <line x1="308" y1="28" x2="324" y2="28" stroke="#1B365D" stroke-width="1.2" marker-end="url(#arr)"/>
+
+      <rect x="326" y="10" width="96" height="36" rx="4" fill="#FFF8E1" stroke="#9A6700" stroke-width="1"/>
+      <text x="374" y="25" font-weight="bold" fill="#9A6700">4. TYPE I &amp; PASV</text>
+      <text x="374" y="38" fill="#334155">227 &rarr; 256p1+p2</text>
+      <line x1="422" y1="28" x2="438" y2="28" stroke="#1B365D" stroke-width="1.2" marker-end="url(#arr)"/>
+
+      <rect x="440" y="10" width="108" height="36" rx="4" fill="#EDE7F6" stroke="#4A148C" stroke-width="1"/>
+      <text x="494" y="25" font-weight="bold" fill="#4A148C">5. Dados &amp; RETR</text>
+      <text x="494" y="38" fill="#334155">TCP data + 150/125</text>
+      <line x1="548" y1="28" x2="564" y2="28" stroke="#1B365D" stroke-width="1.2" marker-end="url(#arr)"/>
+
+      <rect x="566" y="10" width="110" height="36" rx="4" fill="#EEF4FA" stroke="#1B365D" stroke-width="1"/>
+      <text x="621" y="25" font-weight="bold" fill="#1B365D">6. Gravar &amp; QUIT</text>
+      <text x="621" y="38" fill="#334155">CWD, 226, 221</text>
+
+      <text x="340" y="66" font-size="8" fill="#475569">Gestão robusta: respostas multi-linha (DDD- até DDD ), timeouts SO_RCVTIMEO/SO_SNDTIMEO (30 s), buffers 64 KB, contadores 64-bit (&gt;4 GB) e retry RETR /path em 550.</text>
+    </g>
+  </svg>
+</div>
+
+<p>Os principais aspetos de implementação asseguram compatibilidade com servidores FTP heterogéneos: (i) <code>parse_url()</code> valida <code>ftp://</code>, assume <code>anonymous</code>/<code>anonymous@</code> por omissão, utiliza o último <code>@</code> antes da primeira <code>/</code> (suportando palavras-passe com <code>@</code>) e suporta porto opcional <code>:port</code>; (ii) <code>read_ftp_reply()</code> lê byte a byte até ao delimitador final <code>DDD </code> (três dígitos seguidos de espaço e CRLF), evitando consumir bytes de respostas subsequentes mesmo em banners multi-linha; (iii) <code>parse_pasv_response()</code> extrai a tupla <code>(h1,h2,h3,h4,p1,p2)</code> da resposta <code>227</code>, calculando <code>porta = 256 &times; p1 + p2</code>; (iv) se o servidor ProFTPD autenticado responder <code>550</code> a um caminho relativo (ex. <code>var/ftp/pipe.txt</code>), o cliente reabre <code>PASV</code> e repete automaticamente com barra inicial (<code>RETR /var/ftp/pipe.txt</code>); e (v) <code>download_file()</code> utiliza <code>_FILE_OFFSET_BITS 64</code> e blocos de 64 KB para suportar ficheiros de vários gigabytes (como o ISO de 6,2 GB do servidor do laboratório).</p>
+
+<h3>2.2. Registo de Download Bem-Sucedido</h3>
+<p>A aplicação foi compilada com <code>gcc -Wall -Wextra -Werror -O2</code> (zero avisos) e validada em <code>tux63</code> através da rede completa da Bancada 6 contra <code>ftp.netlab.fe.up.pt</code> (<code>172.16.1.10</code>) nos modos anónimo (<code>pub/teste.txt</code>, 6 B; <code>pipe.txt</code>, 141 B) e autenticado (<code>rcom:rcom</code>, <code>/var/ftp/pipe.txt</code>, 191 B), bem como em cenários de erro (ficheiro inexistente <code>550</code>, palavra-passe incorreta <code>530</code> e host inválido). A Figura 1 apresenta a captura Wireshark completa (31 pacotes) do download anónimo de <code>pub/teste.txt</code>.</p>
+
+<div class="fig">
+  <img src="../experimentos/screenshots/exp6_ftp_control_and_data.png" alt="Captura FTP completa">
+  <div class="cap">Figura 1: Captura em <code>tux63.if_e1</code> (<code>exp6_tux63_single_ftp.pcapng</code>) do download de <code>ftp://ftp.netlab.fe.up.pt/pub/teste.txt</code>: estabelecimento TCP (porta 21), autenticação, <code>TYPE I</code>, <code>PASV</code> (porta 40907), transferência na ligação de dados, <code>226</code>, <code>QUIT/221</code> e terminação <code>FIN</code>.</div>
+</div>
+
+
+
+<h2>3. Parte 2 &mdash; Configuração e Análise de uma Rede de Computadores</h2>
+<p>Todas as seis experiências foram realizadas na <strong>Bancada 6 (<code>Y = 6</code>)</strong>, utilizando os computadores Linux <code>tux62</code>, <code>tux63</code> e <code>tux64</code>, o switch gerível MikroTik CRS326-24G-2S+ e o router comercial MikroTik RouterBOARD 3011UiAS (<code>RC</code>). Em todas as máquinas Linux desativou-se a gestão automática do <code>NetworkManager</code> nas interfaces experimentais (<code>nmcli device set if_e1 manage no</code>) para impedir a remoção automática dos endereços IP configurados manualmente. A Figura 2 e a Tabela 1 sintetizam a topologia final e o mapa completo de endereçamento físico e lógico da bancada.</p>
+
+<div class="svg-wrap">
+  <svg width="680" height="122" viewBox="0 0 680 122" xmlns="http://www.w3.org/2000/svg">
+    <g font-family="Liberation Sans, Arial, sans-serif" font-size="8.2" text-anchor="middle">
+      <!-- bridge60 box -->
+      <rect x="8" y="8" width="214" height="72" rx="5" fill="#EFF6FF" stroke="#3B82F6" stroke-dasharray="4,2"/>
+      <text x="115" y="20" font-weight="bold" fill="#1D4ED8">bridge60 &mdash; 172.16.60.0/24</text>
+      <!-- bridge61 box -->
+      <rect x="234" y="8" width="276" height="72" rx="5" fill="#F0FDF4" stroke="#16A34A" stroke-dasharray="4,2"/>
+      <text x="372" y="20" font-weight="bold" fill="#15803D">bridge61 &mdash; 172.16.61.0/24</text>
+      <!-- lab net box -->
+      <rect x="522" y="8" width="150" height="72" rx="5" fill="#FFF7ED" stroke="#EA580C" stroke-dasharray="4,2"/>
+      <text x="597" y="20" font-weight="bold" fill="#C2410C">Rede Lab &mdash; 172.16.1.0/24</text>
+
+      <!-- tux63 -->
+      <rect x="18" y="30" width="84" height="40" rx="3" fill="#fff" stroke="#1B365D" stroke-width="1.2"/>
+      <text x="60" y="45" font-weight="bold" fill="#1B365D">tux63</text>
+      <text x="60" y="56">if_e1: .60.1</text>
+      <text x="60" y="66" font-size="7" fill="#555">ether10</text>
+
+      <!-- tux64 (straddling) -->
+      <rect x="150" y="30" width="128" height="40" rx="3" fill="#FEF3C7" stroke="#B45309" stroke-width="1.3"/>
+      <text x="214" y="44" font-weight="bold" fill="#92400E">tux64 (Router Linux)</text>
+      <text x="182" y="56" font-size="7.5">e1: .60.254</text>
+      <text x="246" y="56" font-size="7.5">e2: .61.253</text>
+      <text x="214" y="66" font-size="7" fill="#555">ether14 | ether4</text>
+
+      <!-- tux62 -->
+      <rect x="304" y="30" width="84" height="40" rx="3" fill="#fff" stroke="#1B365D" stroke-width="1.2"/>
+      <text x="346" y="45" font-weight="bold" fill="#1B365D">tux62</text>
+      <text x="346" y="56">if_e1: .61.1</text>
+      <text x="346" y="66" font-size="7" fill="#555">ether3</text>
+
+      <!-- RC (straddling) -->
+      <rect x="424" y="30" width="126" height="40" rx="3" fill="#FEE2E2" stroke="#B91C1C" stroke-width="1.3"/>
+      <text x="487" y="44" font-weight="bold" fill="#991B1B">RC (MikroTik + NAT)</text>
+      <text x="454" y="56" font-size="7.5">e2: .61.254</text>
+      <text x="519" y="56" font-size="7.5">e1: .1.69</text>
+      <text x="487" y="66" font-size="7" fill="#555">ether6 | uplink P6.12</text>
+
+      <!-- FTP Server -->
+      <rect x="572" y="30" width="92" height="40" rx="3" fill="#fff" stroke="#C2410C" stroke-width="1.2"/>
+      <text x="618" y="45" font-weight="bold" fill="#C2410C">Servidor FTP</text>
+      <text x="618" y="56">172.16.1.10</text>
+      <text x="618" y="66" font-size="6.8" fill="#555">ftp.netlab.fe.up.pt</text>
+
+      <!-- Links -->
+      <line x1="102" y1="50" x2="150" y2="50" stroke="#1B365D" stroke-width="1.5"/>
+      <line x1="278" y1="50" x2="304" y2="50" stroke="#1B365D" stroke-width="1.5"/>
+      <line x1="388" y1="50" x2="424" y2="50" stroke="#1B365D" stroke-width="1.5"/>
+      <line x1="550" y1="50" x2="572" y2="50" stroke="#C2410C" stroke-width="1.5"/>
+
+      <!-- Management bar -->
+      <rect x="8" y="92" width="664" height="22" rx="3" fill="#F1F5F9" stroke="#64748B" stroke-width="0.9"/>
+      <text x="340" y="106" font-size="8" fill="#334155">Rede de Gestão (if_mng, 10.227.20.0/24): tux63 (.63) &bull; tux64 (.64) &bull; tux62 (.62) &bull; DNS services.netlab.fe.up.pt (.3) &bull; Gateway RLAB (.254 &rarr; Internet)</text>
+      <line x1="60" y1="70" x2="60" y2="92" stroke="#64748B" stroke-dasharray="2,2"/>
+      <line x1="214" y1="70" x2="214" y2="92" stroke="#64748B" stroke-dasharray="2,2"/>
+      <line x1="346" y1="70" x2="346" y2="92" stroke="#64748B" stroke-dasharray="2,2"/>
+    </g>
+  </svg>
+  <div style="font-size: 8.8pt; color: #334155; font-style: italic; margin-top: 1pt;">Figura 2: Topologia final implementada na Bancada 6 (<code>Y = 6</code>) para as Experiências 4, 5 e 6.</div>
+</div>
+
+<p style="font-size: 8.8pt; color: #334155; font-style: italic; text-align: center; margin: 3pt 0 2pt 0; page-break-after: avoid;">Tabela 1: Mapa de endereçamento IP/MAC e ligações físicas da Bancada 6 (<code>Y = 6</code>).</p>
+<table>
+  <thead>
+    <tr><th>Equipamento</th><th>Interface</th><th>IP / Máscara</th><th>Endereço MAC Real</th><th>Switch CRS326 / Ligação</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>tux63</strong></td><td><code>if_e1</code> / <code>if_mng</code></td><td><code>172.16.60.1/24</code> / <code>10.227.20.63/24</code></td><td><code>8c:90:2d:fd:9a:47</code> / <code>5c:f9:dd:70:99:94</code></td><td><code>ether10</code> &rarr; <code>bridge60</code></td></tr>
+    <tr><td><strong>tux64</strong></td><td><code>if_e1</code> / <code>if_e2</code></td><td><code>172.16.60.254/24</code> / <code>172.16.61.253/24</code></td><td><code>ec:75:0c:c2:17:49</code> / <code>ec:75:0c:c2:3d:00</code></td><td><code>ether14</code> (<code>bridge60</code>) / <code>ether4</code> (<code>bridge61</code>)</td></tr>
+    <tr><td><strong>tux62</strong></td><td><code>if_e1</code> / <code>if_mng</code></td><td><code>172.16.61.1/24</code> / <code>10.227.20.62/24</code></td><td><code>8c:90:2d:fd:a6:09</code> / <code>5c:f9:dd:70:a7:48</code></td><td><code>ether3</code> &rarr; <code>bridge61</code></td></tr>
+    <tr><td><strong>RC (RB3011)</strong></td><td><code>ether2</code> / <code>ether1</code></td><td><code>172.16.61.254/24</code> / <code>172.16.1.69/24</code></td><td><code>74:4d:28:eb:23:fc</code> / <em>uplink NAT</em></td><td><code>ether6</code> (<code>bridge61</code>) / Lab <code>P6.12</code></td></tr>
+    <tr><td><strong>Servidores Lab</strong></td><td>FTP / DNS</td><td><code>172.16.1.10</code> / <code>10.227.20.3</code></td><td>&mdash; / <code>bc:24:11:e7:5e:5b</code></td><td><code>ftp.netlab.fe.up.pt</code> / <code>services.netlab</code></td></tr>
+  </tbody>
+</table>
+
+<h3>3.1. Experiência 1 &mdash; Configurar uma Rede IP</h3>
+<p><strong>Objetivos e procedimento:</strong> Interligar <code>tux63.if_e1</code> (<code>172.16.60.1/24</code>) e <code>tux64.if_e1</code> (<code>172.16.60.254/24</code>) no switch (bridge única), inspecionar tabelas de encaminhamento (<code>route -n</code>) e ARP (<code>arp -a</code>), limpar a entrada ARP do destino em <code>tux63</code> (<code>sudo arp -d 172.16.60.254</code>) e capturar 5 pacotes de <code>ping</code> em <code>tux63.if_e1</code> (<code>exp1_tux63.pcapng</code>, RTT médio 0,266 ms, 0% perda).</p>
+
+<div class="fig">
+  <img src="../experimentos/screenshots/exp1_arp_icmp.png" alt="Experiência 1 ARP e ICMP">
+  <div class="cap">Figura 3: Captura <code>exp1_tux63.pcapng</code> mostrando o par ARP (Request broadcast + Reply unicast) seguido de 5 pares ICMP Echo Request/Reply.</div>
+</div>
+
+<p><strong>Análise e respostas às questões:</strong></p>
+<ul class="qa-list">
+  <li><strong>Pacotes ARP e respetivos endereços:</strong> O protocolo ARP (RFC 826) mapeia um IPv4 conhecido no endereço MAC correspondente na sub-rede local. No pacote 1, <code>tux63</code> envia um <em>ARP Request</em> em <em>broadcast</em> (MAC <code>8c:90:2d:fd:9a:47 &rarr; ff:ff:ff:ff:ff:ff</code>) perguntando por <code>172.16.60.254</code> (pois a entrada fora apagada); no pacote 2, <code>tux64</code> responde com <em>ARP Reply</em> em <em>unicast</em> (<code>ec:75:0c:c2:17:49 &rarr; 8c:90:2d:fd:9a:47</code>).</li>
+  <li><strong>Pacotes gerados pelo <code>ping</code> e seus endereços:</strong> O <code>ping</code> troca mensagens <em>ICMP Echo Request</em> (tipo 8) e <em>Echo Reply</em> (tipo 0). Nos pedidos, MAC <code>8c:90:2d:fd:9a:47 &rarr; ec:75:0c:c2:17:49</code> e IP <code>172.16.60.1 &rarr; 172.16.60.254</code>; nas respostas, origem e destino invertem-se em ambas as camadas.</li>
+  <li><strong>Identificação de protocolos e comprimento das tramas:</strong> No cabeçalho Ethernet II, o campo <em>EtherType</em> identifica o protocolo de camada superior: <code>0x0806</code> indica ARP e <code>0x0800</code> indica IPv4. Dentro do cabeçalho IPv4, o campo <em>Protocol</em> distingue ICMP (<code>1</code>), TCP (<code>6</code>) e UDP (<code>17</code>). O comprimento da trama Ethernet é delimitado na camada física (registado como <em>Frame Length</em>: 42 B no ARP Request de saída, 60 B no ARP Reply recebido devido ao <em>padding</em> mínimo Ethernet de 64 B sem FCS, e 98 B nos pacotes de <code>ping</code> = 14 B Ethernet + 20 B IPv4 + 64 B ICMP, correspondendo a <em>Total Length</em> = 84 B no cabeçalho IPv4).</li>
+  <li><strong>Interface de loopback (<code>lo</code>):</strong> Interface virtual interna (<code>127.0.0.1/8</code>) que devolve o tráfego à própria máquina sem atravessar hardware físico, sendo indispensável para comunicação inter-processos (IPC), serviços locais e testes de aplicações cliente/servidor.</li>
+</ul>
+
+
+
+<h3>3.2. Experiência 2 &mdash; Implementar Duas Bridges num Switch</h3>
+<p><strong>Objetivos e procedimento:</strong> Segmentar o switch MikroTik CRS326 em duas <em>bridges</em> independentes (<code>bridge60</code> com <code>ether10</code> e <code>ether14</code>; <code>bridge61</code> com <code>ether3</code>, <code>ether4</code> e <code>ether6</code>), configurar <code>tux62.if_e1</code> com <code>172.16.61.1/24</code> (mantendo <code>tux64.if_e2</code> em <code>DOWN</code> e <code>icmp_echo_ignore_broadcasts=0</code>) e testar conectividade unicast e broadcast simultânea nos três hosts.</p>
+<pre>/interface bridge add name=bridge60; /interface bridge add name=bridge61
+/interface bridge port remove [find interface=ether10]   # repetido para ether14, ether3, ether4, ether6
+/interface bridge port add bridge=bridge60 interface=ether10; /interface bridge port add bridge=bridge60 interface=ether14
+/interface bridge port add bridge=bridge61 interface=ether3;  /interface bridge port add bridge=bridge61 interface=ether4
+/interface bridge port add bridge=bridge61 interface=ether6</pre>
+
+<div class="fig">
+  <img src="../experimentos/screenshots/exp2_broadcast_domains.png" alt="Experiência 2 Domínios de Broadcast">
+  <div class="cap">Figura 4: Capturas simultâneas em <code>tux63</code>, <code>tux64</code> e <code>tux62</code> durante <code>ping -b 172.16.60.255</code> (Teste B) e <code>ping -b 172.16.61.255</code> (Teste C), demonstrando o isolamento total entre <code>bridge60</code> e <code>bridge61</code>.</div>
+</div>
+
+<p><strong>Análise e respostas às questões:</strong> No teste unicast (<code>exp2_unicast_tux63.pcapng</code>), <code>tux63</code> atingiu <code>tux64</code> (3/3 replies) mas falhou para <code>tux62</code> (100% perda). A configuração de <code>bridge60</code> realiza-se criando a bridge, removendo as portas de <code>tux63</code> e <code>tux64</code> da bridge predefinida e associando-as a <code>bridge60</code>. Conclui-se pelos logs que existem <strong>2 domínios de broadcast</strong> distintos: quando <code>tux63</code> emite <code>ping -b 172.16.60.255</code>, <code>tux63</code> e <code>tux64</code> registam 8 pacotes ICMP (4 requests + 4 replies) enquanto <code>tux62</code> regista <strong>0 pacotes</strong>; reciprocamente, o <code>ping -b 172.16.61.255</code> emitido por <code>tux62</code> (4 requests) resulta em <strong>0 pacotes</strong> capturados em <code>tux63</code> e <code>tux64</code>.</p>
+
+<h3>3.3. Experiência 3 &mdash; Configurar um Router em Linux (<code>tux64</code>)</h3>
+<p><strong>Objetivos e procedimento:</strong> Ativar <code>tux64.if_e2</code> (<code>172.16.61.253/24</code>), habilitar encaminhamento IPv4 (<code>sysctl -w net.ipv4.ip_forward=1</code>) e políticas <code>FORWARD</code> no <code>iptables</code>, e adicionar rotas estáticas em <code>tux63</code> (<code>172.16.61.0/24 via 172.16.60.254</code>) e <code>tux62</code> (<code>172.16.60.0/24 via 172.16.61.253</code>). Após verificar conectividade de <code>tux63</code> para todas as interfaces (<code>172.16.60.254</code>, <code>172.16.61.253</code> com <code>ttl=64</code> e <code>172.16.61.1</code> com <code>ttl=63</code> em <code>exp3_tux63_pings.pcapng</code>), limparam-se as caches ARP nos três tuxes e capturou-se simultaneamente em <code>tux64.if_e1</code> e <code>tux64.if_e2</code> durante <code>ping -c 4 172.16.61.1</code> em <code>tux63</code>.</p>
+
+<div class="fig">
+  <img src="../experimentos/screenshots/exp3_router_linux_e1_e2.png" alt="Experiência 3 Router Linux">
+  <div class="cap">Figura 5: Capturas simultâneas em <code>tux64.if_e1</code> (<code>bridge60</code>) e <code>tux64.if_e2</code> (<code>bridge61</code>): ambas registam 4 pacotes ARP e 8 pacotes ICMP, comprovando a preservação dos IPs fim-a-fim e a reescrita dos endereços MAC no router.</div>
+</div>
+
+<p><strong>Análise e respostas às questões:</strong></p>
+<ul class="qa-list">
+  <li><strong>Rotas e estrutura da tabela de encaminhamento (<code>route -n</code>):</strong> Cada entrada contém <em>Destination</em>, <em>Gateway</em> (<code>0.0.0.0</code> se rede diretamente ligada), <em>Genmask</em>, <em>Flags</em> (<code>U</code>=ativa, <code>G</code>=usa gateway), <em>Metric</em>, <em>Ref/Use</em> e <em>Iface</em>. Em <code>tux63</code> existe rota direta para <code>172.16.60.0/24</code> e rota estática <code>UG</code> para <code>172.16.61.0/24</code> via <code>172.16.60.254</code>; em <code>tux62</code> o simétrico via <code>172.16.61.253</code>; em <code>tux64</code> ambas as redes estão diretamente ligadas (<code>if_e1</code> e <code>if_e2</code>).</li>
+  <li><strong>Mensagens ARP observadas:</strong> Em <code>if_e1</code>, <code>tux63</code> resolve por broadcast o MAC do seu gateway <code>172.16.60.254</code> (<code>ec:75:0c:c2:17:49</code>) e não o do destino remoto. Ao reencaminhar o pacote pela interface <code>if_e2</code>, <code>tux64</code> envia novo ARP broadcast em <code>bridge61</code> para obter o MAC de <code>172.16.61.1</code> (<code>8c:90:2d:fd:a6:09</code>).</li>
+  <li><strong>Endereços IP e MAC nos pacotes ICMP:</strong> Os 4 pares <em>Echo Request/Reply</em> mantêm os IPs de origem e destino constantes em todo o percurso (<code>172.16.60.1 &harr; 172.16.61.1</code>), enquanto o cabeçalho Ethernet é reescrito em cada salto: em <code>bridge60</code> entre <code>8c:90:2d:fd:9a:47</code> e <code>ec:75:0c:c2:17:49</code>; em <code>bridge61</code> entre <code>ec:75:0c:c2:3d:00</code> e <code>8c:90:2d:fd:a6:09</code> (com decremento de TTL de 64 para 63).</li>
+</ul>
+
+
+
+<h3>3.4. Experiência 4 &mdash; Configurar um Router Comercial (MikroTik RC) e Implementar NAT</h3>
+<p><strong>Objetivos e procedimento:</strong> Integrar o router MikroTik RB3011UiAS (<code>RC</code>) com <code>ether1 = 172.16.1.69/24</code> (ligada à rede do laboratório) e <code>ether2 = 172.16.61.254/24</code> (ligada à <code>bridge61</code>), configurar rota por omissão (<code>0.0.0.0/0 &rarr; 172.16.1.254</code>), rota estática para <code>172.16.60.0/24</code> via <code>172.16.61.253</code> e <em>Source NAT masquerade</em> em <code>ether1</code>. Adicionaram-se ainda rotas para <code>172.16.1.0/24</code> em <code>tux63</code> (via <code>172.16.60.254</code>) e em <code>tux64</code>/<code>tux62</code> (via <code>172.16.61.254</code>), confirmando conectividade de <code>tux63</code> para todas as 5 interfaces (<code>exp4_tux63_all_ifaces.pcapng</code>, 0% perda).</p>
+
+<div class="fig">
+  <img src="../experimentos/screenshots/exp4_icmp_redirect.png" alt="Experiência 4 ICMP Redirect">
+  <div class="cap">Figura 6: Efeito do ICMP Redirect em <code>tux62</code> ao usar <code>RC</code> como gateway para <code>172.16.60.0/24</code>: com <code>accept_redirects=0</code> (topo) o tráfego continua a ir ao MAC do <code>RC</code> (<code>74:4d:28:eb:23:fc</code>); com <code>accept_redirects=1</code> (base), após o Redirect no pacote 6, os pedidos passam a ir diretamente ao MAC de <code>tux64.if_e2</code> (<code>ec:75:0c:c2:3d:00</code>).</div>
+</div>
+
+<div class="fig">
+  <img src="../experimentos/screenshots/exp4_traceroute_paths.png" alt="Experiência 4 Traceroute">
+  <div class="cap">Figura 7: Comparação de <code>traceroute -n 172.16.60.1</code> em <code>tux62</code>: rota subótima via <code>RC</code> (3 saltos: <code>.61.254 &rarr; .61.253 &rarr; .60.1</code>) vs. rota direta via <code>tux64</code> (2 saltos: <code>.61.253 &rarr; .60.1</code>), com ICMP <em>Time-to-live exceeded</em> e <em>Port unreachable</em>.</div>
+</div>
+
+<div class="fig">
+  <img src="../experimentos/screenshots/exp4_nat_on_vs_off.png" alt="Experiência 4 NAT ON vs OFF">
+  <div class="cap">Figura 8: Ping de <code>tux63</code> para o servidor FTP (<code>172.16.1.10</code>) com NAT ativo (4/4 Echo Replies, <code>ttl=62</code>, RTT 0,583 ms) vs. NAT desativado (4 Echo Requests, 0 respostas).</div>
+</div>
+
+<p><strong>Análise e respostas às questões:</strong></p>
+<ul class="qa-list">
+  <li><strong>Rota estática e NAT no router comercial:</strong> Configuram-se via consola série com <code>/ip route add dst-address=172.16.60.0/24 gateway=172.16.61.253</code> e <code>/ip firewall nat add chain=srcnat action=masquerade out-interface=ether1</code> (desativável com <code>/ip firewall nat disable 0</code>).</li>
+  <li><strong>Caminhos com e sem ICMP Redirect:</strong> Quando <code>tux62</code> usa <code>RC</code> como gateway para <code>172.16.60.0/24</code> com <code>accept_redirects=0</code>, a ida percorre 3 saltos (<code>tux62 &rarr; RC &rarr; tux64 &rarr; tux63</code>) enquanto o regresso segue diretamente <code>tux63 &rarr; tux64 &rarr; tux62</code> (encaminhamento assimétrico); o <code>RC</code> envia <em>ICMP Redirect (New nexthop: 172.16.61.253)</em> em cada pedido, mas <code>tux62</code> ignora-os. Com <code>accept_redirects=1</code>, <code>tux62</code> aceita o aviso do <code>RC</code> (que detetou que o próximo salto <code>tux64</code> está na mesma sub-rede <code>bridge61</code>) e reencaminha os pedidos seguintes diretamente ao MAC de <code>tux64.if_e2</code> (reduzindo o RTT de 0,582 ms para 0,507 ms e os saltos de 3 para 2).</li>
+  <li><strong>Função do NAT e comportamento com NAT desativado:</strong> O NAT (<em>masquerade</em>) traduz o IP de origem privado dos pacotes que saem por <code>ether1</code> (<code>172.16.60.1</code>) para o IP de uplink do <code>RC</code> (<code>172.16.1.69</code>), revertendo a tradução no regresso. Ao desativar o NAT, o servidor FTP recebe os pedidos com origem <code>172.16.60.1</code>; como os routers da rede do laboratório não têm rota para a sub-rede privada interna da Bancada 6, as respostas perdem-se (100% perda na Figura 8).</li>
+</ul>
+
+
+
+<h3>3.5. Experiência 5 &mdash; DNS</h3>
+<p><strong>Objetivos e procedimento:</strong> Configurar o servidor de nomes do laboratório (<code>services.netlab.fe.up.pt</code>, <code>10.227.20.3</code>) em <code>/etc/resolv.conf</code> nos três tuxes e capturar o tráfego DNS em <code>tux63.if_mng</code> (<code>exp5_tux63_dns.pcapng</code>) durante a resolução e ping de <code>ftp.netlab.fe.up.pt</code> (interno), <code>example.com</code> e <code>google.com</code> (Internet).</p>
+
+<div class="fig">
+  <img src="../experimentos/screenshots/exp5_dns_queries.png" alt="Experiência 5 DNS">
+  <div class="cap">Figura 9: Captura <code>exp5_tux63_dns.pcapng</code> (UDP porto 53) exibindo pedidos e respostas <code>A</code>, <code>AAAA</code> e resolução inversa <code>PTR</code> entre <code>tux63</code> (<code>10.227.20.63</code>) e o servidor DNS (<code>10.227.20.3</code>).</div>
+</div>
+
+<p><strong>Análise e respostas às questões:</strong> Em Linux, o serviço DNS configura-se escrevendo a diretiva <code>nameserver 10.227.20.3</code> em <code>/etc/resolv.conf</code>. O DNS (RFC 1035) troca mensagens <em>Query</em> e <em>Response</em> sobre <strong>UDP, porto 53</strong>, transportando um <em>Transaction ID</em> (para emparelhar pedido e resposta), <em>Flags</em> (tipo, recursão, código de estado), a secção <em>Question</em> (nome de domínio, tipo de registo e classe <code>IN</code>) e a secção <em>Answer</em> com os registos resolvidos e respetivo <em>TTL</em>. Na Figura 9 observam-se registos <code>A</code> (IPv4: <code>ftp.netlab.fe.up.pt &rarr; 172.16.1.10</code>, <code>example.com &rarr; 104.20.23.154</code>, <code>google.com &rarr; 64.233.166.101</code>), <code>AAAA</code> (IPv6: <code>2a00:1450:4003:818::200e</code>) e <code>PTR</code> inverso (<code>101.166.233.64.in-addr.arpa &rarr; wm-in-f101.1e100.net</code>).</p>
+
+<h3>3.6. Experiência 6 &mdash; Ligações TCP e Controlo de Congestão</h3>
+<p><strong>Objetivos e procedimento:</strong> Executar a aplicação <code>download</code> em <code>tux63</code> sobre a topologia completa para analisar o protocolo FTP/TCP numa transferência simples (<code>exp6_tux63_single_ftp.pcapng</code>, Figura 1) e numa transferência contínua de 12 s do ficheiro <code>ubuntu-26.04-desktop-amd64.iso</code> (6,2 GB), iniciando entre <code>t &approx; 4 s</code> e <code>t &approx; 9 s</code> uma segunda transferência simultânea em <code>tux62</code> (<code>exp6_tux63_dual_tcp.pcapng</code>, 139 694 pacotes TCP, 82 063 segmentos de dados e 57 631 ACKs, totalizando 606,52 MB transferidos).</p>
+
+<div class="fig">
+  <img src="../experimentos/screenshots/exp6_tcp_throughput_dual.png" alt="Experiência 6 Débito TCP" style="width: 82%;">
+  <div class="cap">Figura 10: Evolução do débito TCP medido em <code>tux63.if_e1</code> (intervalos de 250 ms, <code>exp6_tux63_dual_tcp.pcapng</code>): patamar inicial de 522,6 Mbps (<code>0&ndash;4 s</code>), queda para 292,5 Mbps com a 2.ª ligação em <code>tux62</code> (<code>4&ndash;9 s</code>) e recuperação para 511,3 Mbps (<code>9&ndash;12 s</code>).</div>
+</div>
+
+<p><strong>Análise e respostas às questões:</strong></p>
+<ul class="qa-list">
+  <li><strong>Número de ligações TCP e canal de controlo:</strong> A aplicação abre <strong>2 ligações TCP independentes</strong>: a <em>ligação de controlo</em> para o porto <code>21</code> (onde circulam comandos <code>USER</code>, <code>PASS</code>, <code>TYPE I</code>, <code>PASV</code>, <code>RETR</code>, <code>QUIT</code> e códigos <code>220</code>&ndash;<code>221</code>) e a <em>ligação de dados</em> aberta pelo cliente para o porto efémero negociado em <code>PASV</code> (ex. <code>40907</code> na Figura 1), usada exclusivamente para transferir os bytes do ficheiro.</li>
+  <li><strong>Fases de uma ligação TCP:</strong> (1) <em>Estabelecimento</em> por <em>3-way handshake</em> (<code>SYN</code>, <code>SYN-ACK</code>, <code>ACK</code>; pacotes 1&ndash;3 e 15&ndash;17 da Figura 1); (2) <em>Transferência de dados</em> (<code>PSH, ACK</code> e <code>ACK</code>); e (3) <em>Terminação</em> bidirecional (<code>FIN, ACK</code> de ambos os lados e <code>ACK</code> final; pacotes 21&ndash;24 na ligação de dados e 29&ndash;31 na de controlo).</li>
+  <li><strong>Mecanismo ARQ do TCP e campos relevantes:</strong> A fiabilidade e entrega ordenada assentam em confirmações acumulativas positivas e retransmissões por <em>timeout</em> ou 3 ACKs duplicados (<em>Fast Retransmit</em>). Os campos relevantes são <em>Sequence Number</em>, <em>Acknowledgement Number</em>, <em>Flags</em> (<code>SYN</code>, <code>ACK</code>, <code>FIN</code>, <code>RST</code>), <em>Window Size</em> (controlo de fluxo, escalado por <em>wscale</em>) e <em>Checksum</em>. Na Figura 1 observa-se o incremento exato de <code>seq</code>/<code>ack</code> conforme o número de bytes entregues (ex.: 6 bytes de <code>teste.txt</code> avançam <code>seq 1:7</code> e <code>ack 7</code>).</li>
+  <li><strong>Controlo de congestão e evolução do débito:</strong> O TCP regula a taxa de envio através da janela de congestão interna do emissor (<code>cwnd</code>, não explícita no cabeçalho, ao contrário de <code>rwnd</code> em <em>Window Size</em>), combinando crescimento exponencial inicial (<em>Slow Start</em>) com crescimento linear aditivo e redução multiplicativa perante congestão (<em>Congestion Avoidance / AIMD</em>). Na Figura 10, o débito em <code>tux63</code> converge rapidamente para o patamar sustentável do enlace/router (~522,6 Mbps médios, pico 532,8 Mbps).</li>
+  <li><strong>Perturbação por uma segunda ligação TCP:</strong> <strong>Sim.</strong> Ao iniciar o 2.º download simultâneo em <code>tux62</code> em <code>t = 4 s</code>, ambos os fluxos passam a competir pelo mesmo enlace gargalo (Servidor FTP &harr; <code>RC</code> &harr; <code>bridge61</code>). Os algoritmos de controlo de congestão ajustam as respetivas <code>cwnd</code> de forma justa (<em>TCP fairness</em>), reduzindo o débito médio de <code>tux63</code> para <strong>292,5 Mbps</strong> (mínimo ~215 Mbps). Quando <code>tux62</code> termina em <code>t = 9 s</code>, o fluxo de <code>tux63</code> deteta capacidade livre e recupera de imediato para <strong>511,3 Mbps</strong>.</li>
+</ul>
+
+
+
+<h2>4. Conclusões</h2>
+<p>Os objetivos propostos para o Trabalho Laboratorial 2 foram integralmente alcançados e verificados experimentalmente. Na Parte 1, o cliente FTP <code>download.c</code> demonstrou total conformidade com os RFC 959 e RFC 1738, lidando corretamente com respostas multi-linha, modo binário, negociação passiva, caminhos absolutos/relativos em ProFTPD, transferência de ficheiros de grande dimensão e reporte rigoroso de erros por fase. Na Parte 2, a construção incremental da rede da Bancada 6 permitiu comprovar na prática o papel distinto de cada camada: o isolamento de domínios de broadcast em camada 2 (<em>bridges</em>), a separação entre endereçamento MAC local e endereçamento IP fim-a-fim no encaminhamento (camada 3), a otimização dinâmica de rotas via <em>ICMP Redirect</em>, a indispensabilidade do <em>Source NAT</em> para ligar redes privadas a redes externas sem rotas de retorno, a resolução hierárquica de nomes por DNS e a adaptação dinâmica do débito TCP sob competição entre múltiplas ligações simultâneas.</p>
+
+<h2>5. Referências</h2>
+<ol class="refs">
+  <li>M. Ricardo, F. B. Teixeira, E. N. Almeida, <em>Lab. 2 &mdash; Redes de Computadores (Guião v7.2)</em>, FEUP, Universidade do Porto, 2026.</li>
+  <li>J. Postel, J. Reynolds, <em>RFC 959: File Transfer Protocol (FTP)</em>, IETF, Outubro 1985.</li>
+  <li>T. Berners-Lee, L. Masinter, M. McCahill, <em>RFC 1738: Uniform Resource Locators (URL)</em>, IETF, Dezembro 1994.</li>
+  <li>J. Postel, <em>RFC 791: Internet Protocol (IP)</em>; <em>RFC 792: ICMP</em>; <em>RFC 793: Transmission Control Protocol (TCP)</em>, IETF, Setembro 1981.</li>
+  <li>D. Plummer, <em>RFC 826: Ethernet Address Resolution Protocol (ARP)</em>, IETF, Novembro 1982; P. Mockapetris, <em>RFC 1035: Domain Names (DNS)</em>, Novembro 1987.</li>
+  <li>B. Hall, <em>Beej's Guide to Network Programming &mdash; Using Internet Sockets</em>, 2024.</li>
+</ol>
+
+<h2>Anexo A &mdash; Comandos de Configuração, Tabelas de Rotas e Inventário de Logs</h2>
+<p>Abaixo resumem-se os comandos aplicados na Bancada 6 (<code>Y = 6</code>) para atingir a topologia completa da Experiência 6, os outputs finais de encaminhamento recolhidos em <code>system_info.txt</code> e o inventário completo das capturas <code>.pcapng</code> guardadas.</p>
+
+<div class="small-grid">
+  <div>
+    <strong>A.1. Configuração Linux (<code>tux63</code>, <code>tux64</code>, <code>tux62</code>)</strong>
+    <pre># tux63 (172.16.60.1/24)
+sudo nmcli device set if_e1 manage no
+sudo ip addr replace 172.16.60.1/24 dev if_e1
+sudo ip link set if_e1 up
+sudo ip route replace 172.16.61.0/24 via 172.16.60.254
+sudo ip route replace 172.16.1.0/24 via 172.16.60.254
+echo "nameserver 10.227.20.3" | sudo tee /etc/resolv.conf
+
+# tux64 (Router Linux: .60.254 e .61.253)
+sudo nmcli device set if_e1 manage no
+sudo nmcli device set if_e2 manage no
+sudo ip addr replace 172.16.60.254/24 dev if_e1
+sudo ip addr replace 172.16.61.253/24 dev if_e2
+sudo ip link set if_e1 up &amp;&amp; sudo ip link set if_e2 up
+sudo sysctl -w net.ipv4.ip_forward=1
+sudo sysctl -w net.ipv4.icmp_echo_ignore_broadcasts=0
+sudo iptables -P FORWARD ACCEPT &amp;&amp; sudo iptables -F FORWARD
+sudo ip route replace 172.16.1.0/24 via 172.16.61.254
+
+# tux62 (172.16.61.1/24)
+sudo nmcli device set if_e1 manage no
+sudo ip addr replace 172.16.61.1/24 dev if_e1
+sudo ip link set if_e1 up
+sudo ip route replace 172.16.60.0/24 via 172.16.61.253
+sudo ip route replace 172.16.1.0/24 via 172.16.61.254</pre>
+  </div>
+  <div>
+    <strong>A.2. Switch CRS326 &amp; Router MikroTik RB3011 (<code>RC</code>)</strong>
+    <pre># Switch CRS326 (/dev/ttyS0, 115200 bps)
+/interface bridge add name=bridge60
+/interface bridge add name=bridge61
+/interface bridge port remove [find interface=ether10]
+/interface bridge port remove [find interface=ether14]
+/interface bridge port remove [find interface=ether3]
+/interface bridge port remove [find interface=ether4]
+/interface bridge port remove [find interface=ether6]
+/interface bridge port add bridge=bridge60 interface=ether10
+/interface bridge port add bridge=bridge60 interface=ether14
+/interface bridge port add bridge=bridge61 interface=ether3
+/interface bridge port add bridge=bridge61 interface=ether4
+/interface bridge port add bridge=bridge61 interface=ether6
+
+# Router Comercial RC (MikroTik RB3011UiAS)
+/ip address add address=172.16.1.69/24 interface=ether1
+/ip address add address=172.16.61.254/24 interface=ether2
+/ip route add dst-address=0.0.0.0/0 gateway=172.16.1.254
+/ip route add dst-address=172.16.60.0/24 gateway=172.16.61.253
+/ip firewall nat add chain=srcnat action=masquerade \
+    out-interface=ether1</pre>
+  </div>
+</div>
+
+<p style="margin-top: 5pt;"><strong>A.3. Tabelas de Encaminhamento Finais (<code>route -n</code> em <code>tux63</code>, <code>tux64</code> e <code>tux62</code>)</strong></p>
+<pre>tux63: 172.16.1.0/24 via 172.16.60.254 (UG, if_e1) | 172.16.60.0/24 direto (U, if_e1) | 172.16.61.0/24 via 172.16.60.254 (UG, if_e1) | default via 10.227.20.254 (if_mng)
+tux64: 172.16.1.0/24 via 172.16.61.254 (UG, if_e2) | 172.16.60.0/24 direto (U, if_e1) | 172.16.61.0/24 direto (U, if_e2)             | default via 10.227.20.254 (if_mng)
+tux62: 172.16.1.0/24 via 172.16.61.254 (UG, if_e1) | 172.16.60.0/24 via 172.16.61.253 (UG, if_e1) | 172.16.61.0/24 direto (U, if_e1) | default via 10.227.20.254 (if_mng)</pre>
+
+<p style="margin-top: 4pt;"><strong>A.4. Inventário das Capturas Recolhidas na Bancada 6 (09/12/2026)</strong></p>
+<table>
+  <thead>
+    <tr><th>Exp.</th><th>Ficheiros <code>.pcapng</code> Guardados</th><th>Resumo Verificado</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Exp. 1</strong></td><td><code>exp1_tux63.pcapng</code></td><td>19 pkts: ARP broadcast + reply + 5/5 ICMP (<code>.60.1 &harr; .60.254</code>)</td></tr>
+    <tr><td><strong>Exp. 2</strong></td><td><code>exp2_unicast_tux63</code>, <code>exp2_bcast60_{62,63,64}</code>, <code>exp2_bcast61_{62,63,64}</code></td><td>7 capturas: unicast + isolamento 2 domínios broadcast (0 fugas)</td></tr>
+    <tr><td><strong>Exp. 3</strong></td><td><code>exp3_tux63_pings</code>, <code>exp3_tux64_e1</code>, <code>exp3_tux64_e2</code></td><td>3 capturas: replies 3 destinos + 4 ARP &amp; 8 ICMP nos 2 lados do router</td></tr>
+    <tr><td><strong>Exp. 4</strong></td><td><code>exp4_tux63_all_ifaces</code>, <code>exp4_tux62_{no,with}_redirect*</code>, <code>exp4_tux62_via_tux64_tr</code>, <code>exp4_tux63_ftp_nat_{on,off}</code></td><td>7 capturas: 5 interfaces, Redirect OFF/ON, traceroute 3 vs 2 saltos, NAT ON (4/4) vs OFF (0/4)</td></tr>
+    <tr><td><strong>Exp. 5</strong></td><td><code>exp5_tux63_dns.pcapng</code></td><td>64 pkts: queries UDP/53 <code>A</code>, <code>AAAA</code> e <code>PTR</code> (<code>ftp.netlab</code>, <code>example.com</code>, <code>google.com</code>)</td></tr>
+    <tr><td><strong>Exp. 6</strong></td><td><code>exp6_tux63_single_ftp.pcapng</code>, <code>exp6_tux63_dual_tcp.pcapng</code></td><td>Sessões anónima + <code>rcom:rcom</code> (77 pkts) + dual ISO 12 s (139 694 pkts, 606,52 MB)</td></tr>
+  </tbody>
+</table>
+
+<p style="margin-top: 4pt;"><strong>A.5. Registo de Execução Real do Cliente <code>download</code> em <code>tux63</code> (Bancada 6)</strong></p>
+<pre>$ ./download ftp://ftp.netlab.fe.up.pt/pub/teste.txt
+[INFO] Resolved ftp.netlab.fe.up.pt -&gt; 172.16.1.10 (port 21)
+&lt; 220 ProFTPD Server (Debian) [::ffff:172.16.1.10]
+&gt; USER anonymous   | &lt; 331 Anonymous login ok   | &gt; PASS ****   | &lt; 230 Anonymous access granted
+&gt; TYPE I           | &lt; 200 Type set to I        | &gt; PASV        | &lt; 227 Entering Passive Mode (172,16,1,10,159,203).
+[INFO] Connecting data socket to 172.16.1.10:40907
+&gt; RETR pub/teste.txt  | &lt; 150 Opening BINARY mode data connection (6 bytes)  | &lt; 226 Transfer complete  | &gt; QUIT  | &lt; 221 Goodbye.
+[SUCCESS] Downloaded 'teste.txt' (6 bytes in 0.000 s, 110.4 KB/s)
+
+$ ./download ftp://rcom:rcom@ftp.netlab.fe.up.pt/var/ftp/pipe.txt
+[INFO] Retrying RETR with leading '/'... -&gt; RETR /var/ftp/pipe.txt -&gt; [SUCCESS] Downloaded 'pipe.txt' (191 bytes)
+
+$ ./download ftp://ftp.netlab.fe.up.pt/pub/nao_existe.txt
+[ERROR][RETR] Server rejected transfer with code 550</pre>
+
+</body>
+</html>
