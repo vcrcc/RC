@@ -139,7 +139,7 @@ ping -c 2 ftp.netlab.fe.up.pt    # 6. DNS (/etc/resolv.conf = 10.227.20.3)
 ```bash
 unzip lab2_download.zip
 make
-# (Opcional: abrir Wireshark em if_e1 com filtro "ftp or tcp.port == 21" ou "tcp")
+# (Opcional: abrir Wireshark em if_e1 com filtro "tcp" para identificar os dois fluxos: controlo na porta 21 + dados na porta PASV)
 
 # Modo anónimo:
 ./download ftp://ftp.netlab.fe.up.pt/pub/teste.txt

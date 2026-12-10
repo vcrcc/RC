@@ -14,6 +14,7 @@
 #include <string.h>
 #include <strings.h>
 #include <sys/socket.h>
+#include <sys/stat.h>
 #include <sys/time.h>
 #include <time.h>
 #include <unistd.h>
@@ -425,14 +426,29 @@ static int enter_passive_and_connect(int ctrl_fd, const char *server_ip, int *da
 }
 
 /**
- * Read all bytes from data_fd and write them to filename in the current working directory.
- * Removes any partial file if an error occurs.
+ * Read all bytes from data_fd and write them to a temporary file in the current
+ * working directory (returned in tmp_path_out). Removes the temporary file on
+ * any error, preserving any pre-existing destination file.
  */
-static int download_file(int data_fd, const char *filename, uint64_t expected_size,
+static int download_file(int data_fd, const char *display_name, uint64_t expected_size,
+                         char *tmp_path_out, size_t tmp_path_size,
                          uint64_t *bytes_out, double *elapsed_out) {
-    FILE *fp = fopen(filename, "wb");
+    if (tmp_path_size < 32) {
+        return -1;
+    }
+    snprintf(tmp_path_out, tmp_path_size, ".download_tmp_XXXXXX");
+    int tmp_fd = mkstemp(tmp_path_out);
+    if (tmp_fd < 0) {
+        perror("[ERROR][File Save] mkstemp()");
+        return -1;
+    }
+    (void)fchmod(tmp_fd, 0644);
+
+    FILE *fp = fdopen(tmp_fd, "wb");
     if (fp == NULL) {
-        perror("[ERROR][File Save] fopen()");
+        perror("[ERROR][File Save] fdopen()");
+        close(tmp_fd);
+        unlink(tmp_path_out);
         return -1;
     }
 
@@ -450,7 +466,7 @@ static int download_file(int data_fd, const char *filename, uint64_t expected_si
             }
             perror("[ERROR][Data Transfer] read()");
             fclose(fp);
-            unlink(filename);
+            unlink(tmp_path_out);
             return -1;
         }
         if (n == 0) {
@@ -459,7 +475,7 @@ static int download_file(int data_fd, const char *filename, uint64_t expected_si
         if (fwrite(buf, 1, (size_t)n, fp) != (size_t)n) {
             perror("[ERROR][File Save] fwrite()");
             fclose(fp);
-            unlink(filename);
+            unlink(tmp_path_out);
             return -1;
         }
         total += (uint64_t)n;
@@ -469,11 +485,11 @@ static int download_file(int data_fd, const char *filename, uint64_t expected_si
             if (expected_size > 0) {
                 double pct = (100.0 * (double)total) / (double)expected_size;
                 fprintf(stderr, "\r[INFO] Downloading '%s': %.2f / %.2f MB (%.1f%%)",
-                        filename, (double)total / (1024.0 * 1024.0),
+                        display_name, (double)total / (1024.0 * 1024.0),
                         (double)expected_size / (1024.0 * 1024.0), pct);
             } else {
                 fprintf(stderr, "\r[INFO] Downloading '%s': %.2f MB",
-                        filename, (double)total / (1024.0 * 1024.0));
+                        display_name, (double)total / (1024.0 * 1024.0));
             }
             fflush(stderr);
             printed_progress = 1;
@@ -487,7 +503,16 @@ static int download_file(int data_fd, const char *filename, uint64_t expected_si
 
     if (fclose(fp) != 0) {
         perror("[ERROR][File Save] fclose()");
-        unlink(filename);
+        unlink(tmp_path_out);
+        return -1;
+    }
+
+    if (expected_size > 0 && total != expected_size) {
+        fprintf(stderr,
+                "[ERROR][Data Transfer] Size mismatch for '%s': received %" PRIu64
+                " bytes, expected %" PRIu64 " bytes\n",
+                display_name, total, expected_size);
+        unlink(tmp_path_out);
         return -1;
     }
 
@@ -603,8 +628,8 @@ int main(int argc, char *argv[]) {
         }
     }
 
-    if (code < 100 || code >= 200) {
-        fprintf(stderr, "[ERROR][RETR] Server rejected transfer with code %d\n", code);
+    if (code != 125 && code != 150) {
+        fprintf(stderr, "[ERROR][RETR] Expected 125/150, server returned code %d\n", code);
         close(data_fd);
         close(ctrl_fd);
         return EXIT_FAILURE;
@@ -612,21 +637,30 @@ int main(int argc, char *argv[]) {
 
     uint64_t expected_size = parse_expected_size(last_line);
 
-    /* 6. Receive file over data socket */
+    /* 6. Receive file over data socket into a temporary file */
+    char tmp_path[64];
     uint64_t bytes_downloaded = 0;
     double elapsed = 0.0;
-    if (download_file(data_fd, url.filename, expected_size, &bytes_downloaded, &elapsed) < 0) {
+    if (download_file(data_fd, url.filename, expected_size, tmp_path, sizeof(tmp_path),
+                      &bytes_downloaded, &elapsed) < 0) {
         close(data_fd);
         close(ctrl_fd);
         return EXIT_FAILURE;
     }
     close(data_fd);
 
-    /* 7. Confirm transfer completion */
+    /* 7. Confirm transfer completion before committing file to final path */
     if (read_ftp_reply(ctrl_fd, reply, sizeof(reply), last_line, sizeof(last_line), &code) < 0 ||
         (code != 226 && code != 250)) {
         fprintf(stderr, "[ERROR][Transfer Complete] Expected 226/250, got %d\n", code);
-        unlink(url.filename);
+        unlink(tmp_path);
+        close(ctrl_fd);
+        return EXIT_FAILURE;
+    }
+
+    if (rename(tmp_path, url.filename) != 0) {
+        perror("[ERROR][File Save] rename()");
+        unlink(tmp_path);
         close(ctrl_fd);
         return EXIT_FAILURE;
     }
