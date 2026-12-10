@@ -6,7 +6,7 @@
 <style>
   @page {
     size: A4 portrait;
-    margin: 10.5mm 12mm 11.5mm 12mm;
+    margin: 9.5mm 11.5mm 10.5mm 11.5mm;
     @bottom-right {
       content: counter(page) " / " counter(pages);
       font-family: "Liberation Serif", "Times New Roman", Georgia, serif;
@@ -24,7 +24,7 @@
   body {
     font-family: "Liberation Serif", "Times New Roman", Georgia, serif;
     font-size: 11pt;
-    line-height: 1.17;
+    line-height: 1.13;
     color: #111;
     margin: 0;
     padding: 0;
@@ -199,7 +199,7 @@
 </div>
 
 <div class="abstract">
-  <strong>Resumo &mdash;</strong> Este relatório documenta o Trabalho Laboratorial 2 de Redes de Computadores, composto por duas partes integradas. Na Parte 1 concebeu-se e implementou-se em C o cliente FTP <code>download</code> em modo passivo (RFC 959 e RFC 1738) usando sockets Berkeley e resolução DNS via <code>gethostbyname()</code>. Na Parte 2 configurou-se progressivamente a rede da Bancada 6 (<code>Y = 6</code>) em seis experiências: rede IP local e ARP, segmentação em duas <em>bridges</em> no switch MikroTik CRS326, router Linux em <code>tux64</code>, router comercial MikroTik RB3011UiAS com ICMP Redirect e NAT, serviço DNS e análise de ligações TCP com controlo de congestão. Todos os resultados experimentais são fundamentados por 21 capturas reais recolhidas na Bancada 6, demonstrando a transferência bem-sucedida de ficheiros de <code>ftp.netlab.fe.up.pt</code> e a partilha justa de largura de banda TCP (522,6 Mbps &rarr; 292,5 Mbps &rarr; 511,3 Mbps).
+  <strong>Resumo &mdash;</strong> Este relatório documenta o Trabalho Laboratorial 2 de Redes de Computadores, composto por duas partes integradas. Na Parte 1 concebeu-se e implementou-se em C o cliente FTP <code>download</code> em modo passivo (RFC 959 e RFC 1738) usando sockets Berkeley e resolução DNS via <code>gethostbyname()</code>. Na Parte 2 configurou-se progressivamente a rede da Bancada 6 (<code>Y = 6</code>) em seis experiências: rede IP local e ARP, segmentação em duas <em>bridges</em> no switch MikroTik CRS326, router Linux em <code>tux64</code>, router comercial MikroTik RB3011UiAS com ICMP Redirect e NAT, serviço DNS e análise de ligações TCP com controlo de congestão. Todos os resultados experimentais são fundamentados por 21 capturas reais recolhidas na Bancada 6, demonstrando a transferência bem-sucedida de ficheiros de <code>ftp.netlab.fe.up.pt</code> e a queda de cerca de 44% no débito TCP de <code>tux63</code> durante a segunda transferência, com recuperação posterior (522,6 &rarr; 292,5 &rarr; 511,3 Mbps).
 </div>
 
 <h2>1. Introdução</h2>
@@ -432,7 +432,7 @@
 <p><strong>Análise e respostas às questões:</strong> Em Linux, o serviço DNS configura-se escrevendo a diretiva <code>nameserver 10.227.20.3</code> em <code>/etc/resolv.conf</code> (aplicado nos três tuxes, verificando resolução de <code>ftp.netlab.fe.up.pt</code>). Nesta captura, as consultas DNS (RFC 1035) usaram <strong>UDP, porto 53</strong>, transportando um <em>Transaction ID</em> (para emparelhar pedido e resposta), <em>Flags</em> (tipo, recursão, código de estado), a secção <em>Question</em> (nome de domínio, tipo de registo e classe <code>IN</code>) e a secção <em>Answer</em> com os registos resolvidos e respetivo <em>TTL</em>. Na Figura 9 observam-se o par pedido&ndash;resposta <code>ID 29506</code> (<code>A? ftp.netlab.fe.up.pt &rarr; 172.16.1.10</code>, funcionando normalmente apesar de a consulta inversa <code>PTR</code> <code>ID 56691</code> para <code>10.1.16.172.in-addr.arpa</code> devolver <code>SERVFAIL</code>), bem como <code>example.com &rarr; 104.20.23.154</code>, <code>google.com &rarr; 64.233.166.101</code>, <code>AAAA</code> (<code>2a00:1450:4003:818::200e</code>) e <code>PTR</code> (<code>101.166.233.64.in-addr.arpa &rarr; wm-in-f101.1e100.net</code>).</p>
 
 <h3>3.6. Experiência 6 &mdash; Ligações TCP e Controlo de Congestão</h3>
-<p><strong>Objetivos e procedimento:</strong> Executar a aplicação <code>download</code> em <code>tux63</code> sobre a topologia completa para analisar o protocolo FTP/TCP numa transferência simples (<code>exp6_tux63_single_ftp.pcapng</code>, Figura 1) e numa transferência contínua de <code>ubuntu-26.04-desktop-amd64.iso</code> (~6,5 GB / 6217 MiB) interrompida ao fim de 12 s, iniciando manualmente em <code>tux62</code> uma segunda transferência simultânea entre <code>t &approx; 4 s</code> e <code>t &approx; 9 s</code>. Em <code>exp6_tux63_dual_tcp.pcapng</code> (captura em <code>tux63.if_e1</code>, fluxo de dados <code>172.16.1.10:40627 &rarr; 172.16.60.1:39036</code>) registaram-se 139 694 registos TCP (82 063 de dados e 57 631 ACKs), totalizando <strong>606,52 MiB</strong> em tramas (~636 MB decimais; 601,35 MiB / 630,56 MB de payload TCP). A média de ~7,7 KB por registo de dados (máx. 62 KB) resulta do <em>Generic Receive Offload</em> (GRO) na placa de rede de <code>tux63</code>, que agrega várias tramas Ethernet de MTU 1500 B antes da captura.</p>
+<p><strong>Objetivos e procedimento:</strong> Executar a aplicação <code>download</code> em <code>tux63</code> sobre a topologia completa para analisar o protocolo FTP/TCP numa transferência simples (<code>exp6_tux63_single_ftp.pcapng</code>, Figura 1) e numa transferência contínua de <code>ubuntu-26.04-desktop-amd64.iso</code> (~6,5 GB / 6217 MiB) interrompida ao fim de 12 s, iniciando manualmente em <code>tux62</code> uma segunda transferência simultânea entre <code>t &approx; 4 s</code> e <code>t &approx; 9 s</code>. Em <code>exp6_tux63_dual_tcp.pcapng</code> (captura em <code>tux63.if_e1</code>) registaram-se 139 694 registos TCP no total da captura (incluindo controlo FTP); o fluxo de dados medido no sentido servidor &rarr; <code>tux63</code> (<code>172.16.1.10:40627 &rarr; 172.16.60.1:39036</code>) contém <strong>82 056 registos com carga útil</strong>, totalizando <strong>606,52 MiB</strong> em tramas (~636 MB decimais; 601,35 MiB / 630,56 MB de payload TCP). A média de ~7,7 KB por registo de dados (máx. 62 KB) resulta do <em>Generic Receive Offload</em> (GRO) na placa de rede de <code>tux63</code>, que agrega várias tramas Ethernet de MTU 1500 B antes da captura.</p>
 
 <div class="fig">
   <img src="../experimentos/screenshots/exp6_tcp_throughput_dual.png" alt="Experiência 6 Débito TCP" style="width: 82%;">
@@ -521,12 +521,9 @@ sudo ip route replace 172.16.1.0/24 via 172.16.61.254</pre>
   </div>
 </div>
 
-<p style="margin-top: 5pt;"><strong>A.3. Tabelas de Encaminhamento Finais (<code>route -n</code> em <code>tux63</code>, <code>tux64</code> e <code>tux62</code>)</strong></p>
-<pre>tux63: 172.16.1.0/24 via 172.16.60.254 (UG, if_e1) | 172.16.60.0/24 direto (U, if_e1) | 172.16.61.0/24 via 172.16.60.254 (UG, if_e1) | default via 10.227.20.254 (if_mng)
-tux64: 172.16.1.0/24 via 172.16.61.254 (UG, if_e2) | 172.16.60.0/24 direto (U, if_e1) | 172.16.61.0/24 direto (U, if_e2)             | default via 10.227.20.254 (if_mng)
-tux62: 172.16.1.0/24 via 172.16.61.254 (UG, if_e1) | 172.16.60.0/24 via 172.16.61.253 (UG, if_e1) | 172.16.61.0/24 direto (U, if_e1) | default via 10.227.20.254 (if_mng)</pre>
+<p style="margin-top: 3pt;"><strong>A.3. Resumo das Rotas (<code>system_info.txt</code>):</strong> <code>tux63</code> encaminha <code>.61.0/24</code> e <code>.1.0/24</code> via <code>.60.254</code>; <code>tux64</code> liga <code>.60.0/24</code> e <code>.61.0/24</code> diretamente e envia <code>.1.0/24</code> via <code>.61.254</code>; <code>tux62</code> encaminha <code>.60.0/24</code> via <code>.61.253</code> e <code>.1.0/24</code> via <code>.61.254</code> (todos com <code>default</code> via <code>10.227.20.254</code> em <code>if_mng</code>).</p>
 
-<p style="margin-top: 4pt;"><strong>A.4. Inventário das Capturas Recolhidas na Bancada 6 (09/12/2026)</strong></p>
+<p style="margin-top: 3pt;"><strong>A.4. Inventário das Capturas Recolhidas na Bancada 6 (09/12/2026)</strong></p>
 <table>
   <thead>
     <tr><th>Exp.</th><th>Ficheiros <code>.pcapng</code> Guardados</th><th>Resumo Verificado</th></tr>
@@ -537,25 +534,14 @@ tux62: 172.16.1.0/24 via 172.16.61.254 (UG, if_e1) | 172.16.60.0/24 via 172.16.6
     <tr><td><strong>Exp. 3</strong></td><td><code>exp3_tux63_pings</code>, <code>exp3_tux64_e1</code>, <code>exp3_tux64_e2</code></td><td>3 capturas: replies 3 destinos + 4 ARP &amp; 8 ICMP em cada lado do router</td></tr>
     <tr><td><strong>Exp. 4</strong></td><td><code>exp4_tux63_all_ifaces</code>, <code>exp4_tux62_{no,with}_redirect*</code>, <code>exp4_tux62_via_tux64_tr</code>, <code>exp4_tux63_ftp_nat_{on,off}</code></td><td>7 capturas: 5 interfaces, Redirect OFF/ON, traceroute 3 vs 2 saltos, NAT ON (4/4) vs OFF (0/4)</td></tr>
     <tr><td><strong>Exp. 5</strong></td><td><code>exp5_tux63_dns.pcapng</code></td><td>64 pkts: queries UDP/53 <code>A</code>, <code>AAAA</code> e <code>PTR</code> (<code>ftp.netlab</code>, <code>example.com</code>, <code>google.com</code>)</td></tr>
-    <tr><td><strong>Exp. 6</strong></td><td><code>exp6_tux63_single_ftp.pcapng</code>, <code>exp6_tux63_dual_tcp.pcapng</code></td><td>77 pkts totais (anónima 31 + <code>rcom:rcom</code> 40 TCP + 6 fundo) + dual ISO 12 s (139 694 registos TCP, 606,52 MiB / ~636 MB)</td></tr>
+    <tr><td><strong>Exp. 6</strong></td><td><code>exp6_tux63_single_ftp.pcapng</code>, <code>exp6_tux63_dual_tcp.pcapng</code></td><td>77 pkts totais (anónima 31 + <code>rcom:rcom</code> 40 TCP + 6 fundo) + dual ISO 12 s (139 694 TCP; fluxo dados: 82 056 registos, 606,52 MiB)</td></tr>
   </tbody>
 </table>
 
-<p style="margin-top: 4pt;"><strong>A.5. Registo de Execução Real do Cliente <code>download</code> em <code>tux63</code> (Bancada 6)</strong></p>
-<pre>$ ./download ftp://ftp.netlab.fe.up.pt/pub/teste.txt
-[INFO] Resolved ftp.netlab.fe.up.pt -&gt; 172.16.1.10 (port 21)
-&lt; 220 ProFTPD Server (Debian) [::ffff:172.16.1.10]
-&gt; USER anonymous   | &lt; 331 Anonymous login ok   | &gt; PASS ****   | &lt; 230 Anonymous access granted
-&gt; TYPE I           | &lt; 200 Type set to I        | &gt; PASV        | &lt; 227 Entering Passive Mode (172,16,1,10,159,203).
-[INFO] Connecting data socket to 172.16.1.10:40907
-&gt; RETR pub/teste.txt  | &lt; 150 Opening BINARY mode data connection (6 bytes)  | &lt; 226 Transfer complete  | &gt; QUIT  | &lt; 221 Goodbye.
-[SUCCESS] Downloaded 'teste.txt' (6 bytes in 0.000 s, 110.4 KB/s)
-
-$ ./download ftp://rcom:rcom@ftp.netlab.fe.up.pt/var/ftp/pipe.txt
-[INFO] Retrying RETR with leading '/'... -&gt; RETR /var/ftp/pipe.txt -&gt; [SUCCESS] Downloaded 'pipe.txt' (191 bytes)
-
-$ ./download ftp://ftp.netlab.fe.up.pt/pub/nao_existe.txt
-[ERROR][RETR] Server rejected transfer with code 550</pre>
+<p style="margin-top: 3pt;"><strong>A.5. Registo Resumido de Execução do Cliente <code>download</code> em <code>tux63</code> (Bancada 6)</strong></p>
+<pre>$ ./download ftp://ftp.netlab.fe.up.pt/pub/teste.txt  -&gt; PASV 172.16.1.10:40907 -&gt; [SUCCESS] Downloaded 'teste.txt' (6 bytes)
+$ ./download ftp://rcom:rcom@ftp.netlab.fe.up.pt/var/ftp/pipe.txt -&gt; 550 retry RETR /var/ftp/pipe.txt -&gt; [SUCCESS] 'pipe.txt' (191 bytes)
+$ ./download ftp://ftp.netlab.fe.up.pt/pub/nao_existe.txt -&gt; [ERROR][RETR] Expected 125/150, server returned code 550</pre>
 
 </body>
 </html>

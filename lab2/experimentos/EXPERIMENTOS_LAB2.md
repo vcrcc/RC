@@ -2,8 +2,8 @@
 
 > **Data da recolha**: 9 de dezembro de 2026 (Laboratório I322, FEUP)  
 > **Bancada**: `Y = 6` (`172.16.60.0/24` e `172.16.61.0/24`)  
-> **Capturas originais (`.pcapng`) e snapshot de sistema (`system_info.txt`)**: [captures/](file:///home/vasco/Desktop/RC/RC/lab2/experimentos/captures)  
-> **Screenshots / Gráficos (`.png`)**: [screenshots/](file:///home/vasco/Desktop/RC/RC/lab2/experimentos/screenshots)
+> **Capturas originais (`.pcapng`) e snapshot de sistema (`system_info.txt`)**: `captures/`  
+> **Screenshots / Gráficos (`.png`)**: `screenshots/`
 
 ---
 
@@ -204,12 +204,12 @@
 ## Experiência 6 — Ligações TCP e Aplicação FTP (`download.c`)
 
 ### Processo e Comandos Executados
-1. Compilação da aplicação [download.c](file:///home/vasco/Desktop/RC/RC/lab2/download.c) em `tux63` e `tux62` (`gcc -Wall -Wextra -Werror -O2`, 0 warnings).
+1. Compilação da aplicação `../download.c` em `tux63` e `tux62` (`gcc -Wall -Wextra -Werror -O2`, 0 warnings).
 2. **Teste A — Transferência simples (`exp6_tux63_single_ftp.pcapng`)**:
    - Modo anónimo: `./download ftp://ftp.netlab.fe.up.pt/pub/teste.txt` → sucesso (`6 bytes`, conteúdo `teste`), usando porta de controlo `21` e porta de dados passiva `40907` (`159×256 + 203`).
    - Modo autenticado: `./download ftp://rcom:rcom@ftp.netlab.fe.up.pt/var/ftp/pipe.txt` → sucesso (`191 bytes`), com retry automático para `/var/ftp/pipe.txt`.
 3. **Teste B — Controlo de congestão e 2 ligações simultâneas (`exp6_tux63_dual_tcp.pcapng`)**:
-   - Transferência de `ftp://ftp.netlab.fe.up.pt/pub/ubuntu-26.04-desktop-amd64.iso` em `tux63` durante 12 s (**139 694 pacotes TCP**: 82 063 segmentos de dados + 57 631 ACKs/controlo; **606,52 MB** transferidos).
+   - Transferência de `ftp://ftp.netlab.fe.up.pt/pub/ubuntu-26.04-desktop-amd64.iso` em `tux63` interrompida aos 12 s (**139 694 registos TCP** na captura inteira; o fluxo de dados medido `172.16.1.10:40627 → 172.16.60.1:39036` tem **82 056 registos com carga útil**, totalizando **606,52 MiB** em tramas / ~636 MB decimais, agregados por GRO na placa de rede).
    - Entre `t ≈ 4 s` e `t ≈ 9 s`, arrancou-se uma **2.ª transferência simultânea** do mesmo ficheiro em `tux62`:
      - **Fase 1 (`0–4 s`, só `tux63`)**: débito médio de **522,6 Mbps** (pico 532,8 Mbps).
      - **Fase 2 (`4–9 s`, `tux63` + `tux62` simultâneos)**: débito médio cai para **292,5 Mbps** (mínimo ~215 Mbps).
@@ -232,4 +232,4 @@
 - **Como funciona o controlo de congestão TCP? Como evoluiu o débito ao longo do tempo?**  
   O emissor mantém uma janela de congestão interna (`cwnd`, não transmitida no cabeçalho TCP; o campo *Window Size* do cabeçalho indica a janela de receção `rwnd` com *Window Scaling*). Na fase inicial (*Slow Start*), `cwnd` cresce exponencialmente até atingir `ssthresh` ou ocorrer perda, passando depois a *Congestion Avoidance* (crescimento linear aditivo, reduzindo multiplicativamente perante congestão — AIMD). No gráfico real (`exp6_tcp_throughput_dual.png`), o débito em `tux63` sobe rapidamente no arranque até estabilizar próximo de **~500–530 Mbps** (capacidade efetiva do router/link).
 - **O débito de uma ligação TCP é afetado pelo aparecimento de uma segunda ligação TCP? Como?**  
-  **Sim.** Como se vê claramente em `exp6_tcp_throughput_dual.png`, quando a 2.ª transferência arranca em `tux62` (`t ≈ 4 s`), ambas as ligações passam a partilhar o mesmo enlace gargalo (entre o servidor FTP, o `RC` e `bridge61`), fazendo o débito do `tux63` **cair para aproximadamente metade (~215–300 Mbps)** devido ao ajuste justo (*fairness*) das janelas de congestão TCP. Assim que a ligação do `tux62` termina (`t ≈ 9 s`), o TCP volta a sondar largura de banda disponível e o débito do `tux63` **recupera imediatamente para ~525 Mbps**.
+  **Sim.** Como se vê em `exp6_tcp_throughput_dual.png`, quando a 2.ª transferência arranca em `tux62` (`t ≈ 4 s`), ambos os fluxos partilham o caminho comum entre o servidor FTP e a `bridge61` (incluindo o `RC`), fazendo o débito médio do `tux63` **cair cerca de 44% (522,6 → 292,5 Mbps; mínimo ~215 Mbps)**, comportamento consistente com o controlo de congestão TCP. Assim que a ligação do `tux62` termina (`t ≈ 9 s`), o débito do `tux63` **recupera imediatamente para 511,3 Mbps**.

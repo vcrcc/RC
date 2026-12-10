@@ -2,7 +2,7 @@
 
 > **O que o professor vai pedir na Demo**:
 > 1. Replicar a topologia completa da **Parte 2 / Exp. 6** usando **novos endereços IP para as duas bridges** (anunciados na hora — chamamos aqui `NET0` à sub-rede de `bridgeY0` e `NET1` à sub-rede de `bridgeY1`, por ex. `172.16.X0` e `172.16.X1`).
-> 2. Compilar e correr o cliente FTP [download.c](file:///home/vasco/Desktop/RC/RC/lab2/download.c) em **`tuxY3`** para descarregar um ficheiro de `ftp.netlab.fe.up.pt` (`172.16.1.10`) atravessando toda a rede (`tuxY3 → tuxY4 → RC (NAT) → Servidor FTP`), provando o tráfego no Wireshark.
+> 2. Compilar e correr o cliente FTP `download.c` em **`tuxY3`** para descarregar um ficheiro de `ftp.netlab.fe.up.pt` (`172.16.1.10`) atravessando toda a rede (`tuxY3 → tuxY4 → RC (NAT) → Servidor FTP`), provando o tráfego no Wireshark.
 
 ---
 
