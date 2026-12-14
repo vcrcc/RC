@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<title>Folha 2 — Guião Completo da Apresentação (RCOM Lab 2)</title>
+<style>
+  @page { size: A4 portrait; margin: 9mm 10mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Liberation Sans", Arial, sans-serif; font-size: 8.8pt; line-height: 1.24; color: #111; margin: 0; }
+  h1 { font-size: 13pt; margin: 0 0 2pt 0; color: #1B365D; border-bottom: 1.8pt solid #1B365D; padding-bottom: 3pt; }
+  .sub { font-size: 8.2pt; color: #475569; margin: 0 0 5pt 0; }
+  h2 { font-size: 9.8pt; margin: 6pt 0 3pt 0; color: #fff; background: #1B365D; padding: 2.5pt 6pt; border-radius: 2pt; }
+  .grid2 { display: flex; gap: 8pt; }
+  .col { flex: 1; }
+  pre { font-family: "Liberation Mono", Consolas, monospace; font-size: 7.4pt; line-height: 1.22; background: #F8FAFC; border: 0.6pt solid #CBD5E1; border-radius: 2pt; padding: 3.5pt 5pt; margin: 2pt 0 4pt 0; white-space: pre-wrap; }
+  code { font-family: "Liberation Mono", Consolas, monospace; font-size: 7.8pt; background: #F1F5F9; padding: 0.4pt 2pt; border-radius: 2pt; }
+  ul, ol { margin: 2pt 0 4pt 0; padding-left: 14pt; }
+  li { margin-bottom: 1.5pt; }
+  table { width: 100%; border-collapse: collapse; margin: 2pt 0 4pt 0; font-size: 8.1pt; }
+  th, td { border: 0.6pt solid #CBD5E1; padding: 2.2pt 4.5pt; text-align: left; vertical-align: top; }
+  th { background: #EEF4FA; color: #1B365D; }
+  .box { background: #EFF6FF; border-left: 2.5pt solid #2563EB; padding: 3pt 6pt; margin: 3pt 0; font-size: 8.3pt; }
+  .warn { background: #FEF2F2; border-left: 2.5pt solid #DC2626; padding: 3pt 6pt; margin: 3pt 0; font-size: 8.3pt; }
+  .pagebreak { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<h1>RCOM Lab 2 — Folha 2: Guião Completo da Apresentação (Início ao Fim)</h1>
+<p class="sub">Objetivo: montar a topologia da Exp. 6 com os 2 prefixos novos (<code>NET0</code> e <code>NET1</code>) dados pelo docente, provar o caminho pela bancada e correr <code>./download</code> em <code>tuxY3</code>.</p>
+
+<pre style="text-align:center; background:#F0F9FF; border-color:#7DD3FC; font-size:7.6pt;">
+[tuxY3: NET0.1] ──(bridgeY0)──► [tuxY4 Router Linux: e1=NET0.254 | e2=NET1.253] ──(bridgeY1)──► [RC Preto: e2=NET1.254 | e1=172.16.1.Y9 + NAT] ──► [FTP 172.16.1.10]
+                                                                                       │ (ramo)
+                                                                                       ▼
+                                                                               [tuxY2: NET1.1]
+  * Rede de Gestão separada (if_mng = 10.227.20.x, DNS 10.227.20.3): tráfego FTP NÃO pode sair por if_mng!
+</pre>
+
+<h2>Passo 1 — Cablagem Física (6 Cabos Ethernet + 1 Consola)</h2>
+<ol>
+  <li><code>TUXY3 E1</code> &rarr; Switch branco (<code>etherA</code> &rarr; <code>bridgeY0</code>) &nbsp;|&nbsp; <strong>2.</strong> <code>TUXY4 E1</code> &rarr; Switch branco (<code>etherB</code> &rarr; <code>bridgeY0</code>)</li>
+  <li><code>TUXY4 E2</code> &rarr; Switch branco (<code>etherD</code> &rarr; <code>bridgeY1</code>) &nbsp;|&nbsp; <strong>4.</strong> <code>TUXY2 E1</code> &rarr; Switch branco (<code>etherC</code> &rarr; <code>bridgeY1</code>)</li>
+  <li><code>RC ETH2</code> &rarr; Switch branco (<code>etherE</code> &rarr; <code>bridgeY1</code>) &nbsp;|&nbsp; <strong>6.</strong> <code>RC ETH1</code> &rarr; Tomada rede lab (<code>PY.24</code> / porta 24 do patch panel)</li>
+  <li><strong>Consola</strong> (GTKTerm em <code>tuxY2</code>: <code>/dev/ttyS0</code>, <code>115200-8-N-1</code>, user <code>admin</code>, pass vazia): começar em <code>SW CONS</code>, depois trocar para <code>ROUTER CONS</code>.</li>
+</ol>
+
+<h2>Passo 2 — Configurar o Switch Branco (MikroTik CRS326, via GTKTerm)</h2>
+<pre>/interface bridge port print brief                      # Ver as 5 portas ativas (sem 'I')
+/interface bridge add name=bridgeY0; /interface bridge add name=bridgeY1
+/interface bridge port remove [find interface=etherA]   # Repetir para etherB, etherC, etherD, etherE
+/interface bridge port add bridge=bridgeY0 interface=etherA; /interface bridge port add bridge=bridgeY0 interface=etherB
+/interface bridge port add bridge=bridgeY1 interface=etherC; /interface bridge port add bridge=bridgeY1 interface=etherD
+/interface bridge port add bridge=bridgeY1 interface=etherE
+/interface bridge port print brief                      # Confirmar 2 portas em bridgeY0 e 3 em bridgeY1</pre>
+
+<h2>Passo 3 — Configurar os 3 Tuxes (Substituir <code>NET0</code> e <code>NET1</code> pelos prefixos do docente!)</h2>
+<div class="grid2">
+  <div class="col">
+    <strong>Em <code>tuxY3</code> (Cliente FTP — <code>NET0.1</code>):</strong>
+    <pre>sudo nmcli device set if_e1 managed no
+sudo nmcli device set if_e2 managed no
+sudo ip addr flush dev if_e1
+sudo ip addr flush dev if_e2 &amp;&amp; sudo ip link set if_e2 down
+sudo ip addr add NET0.1/24 dev if_e1
+sudo ip link set if_e1 up
+sudo ip route replace NET1.0/24 via NET0.254
+sudo ip route replace 172.16.1.0/24 via NET0.254
+echo "nameserver 10.227.20.3" | sudo tee /etc/resolv.conf</pre>
+    <strong>Em <code>tuxY2</code> (Vizinho em <code>bridgeY1</code> — <code>NET1.1</code>):</strong>
+    <pre>sudo nmcli device set if_e1 managed no
+sudo nmcli device set if_e2 managed no
+sudo ip addr flush dev if_e1
+sudo ip addr flush dev if_e2 &amp;&amp; sudo ip link set if_e2 down
+sudo ip addr add NET1.1/24 dev if_e1
+sudo ip link set if_e1 up
+sudo ip route replace NET0.0/24 via NET1.253
+sudo ip route replace 172.16.1.0/24 via NET1.254
+echo "nameserver 10.227.20.3" | sudo tee /etc/resolv.conf</pre>
+  </div>
+  <div class="col">
+    <strong>Em <code>tuxY4</code> (Router Linux — <code>NET0.254</code> | <code>NET1.253</code>):</strong>
+    <pre>sudo nmcli device set if_e1 managed no
+sudo nmcli device set if_e2 managed no
+sudo ip addr flush dev if_e1
+sudo ip addr flush dev if_e2
+sudo ip addr add NET0.254/24 dev if_e1
+sudo ip addr add NET1.253/24 dev if_e2
+sudo ip link set if_e1 up
+sudo ip link set if_e2 up
+sudo sysctl -w net.ipv4.ip_forward=1
+sudo sysctl -w net.ipv4.icmp_echo_ignore_broadcasts=0
+sudo iptables -P FORWARD ACCEPT
+sudo iptables -F FORWARD
+sudo iptables -t nat -F
+sudo ip route replace 172.16.1.0/24 via NET1.254
+echo "nameserver 10.227.20.3" | sudo tee /etc/resolv.conf</pre>
+    <div class="box"><strong>Lembra-te:</strong> <code>iptables -P FORWARD ACCEPT</code> é obrigatório porque o Docker deixa <code>FORWARD</code> em <code>DROP</code>!</div>
+  </div>
+</div>
+
+<h2>Passo 4 — Configurar o Router Preto (<code>RC</code>, trocar consola para <code>ROUTER CONS</code>)</h2>
+<div class="warn"><strong>NÃO fazer reset ao RC por rotina!</strong> Inspecionar primeiro com <code>print</code> e remover apenas IPs/rotas antigas em <code>ether1</code>/<code>ether2</code>.</div>
+<pre>/interface bridge port remove [find interface=ether2]
+/ip address print; /ip route print; /ip firewall nat print
+# (Remover antigos se existirem: /ip address remove &lt;id&gt;  |  /ip route remove &lt;id&gt;)
+/ip address add address=172.16.1.Y9/24 interface=ether1
+/ip address add address=NET1.254/24 interface=ether2
+/ip route add dst-address=0.0.0.0/0 gateway=172.16.1.254
+/ip route add dst-address=NET0.0/24 gateway=NET1.253
+# SÓ adicionar masquerade se /ip firewall nat print NÃO tiver uma ativa em ether1! (Se tiver X: /ip firewall nat enable 0)
+/ip firewall nat add chain=srcnat action=masquerade out-interface=ether1
+/ping 172.16.1.254 count=2; /ping 172.16.1.10 count=2; /ping NET0.1 count=2</pre>
+
+<div class="pagebreak"></div>
+
+<h2>Passo 5 — Provar Conectividade e Caminho Real em <code>tuxY3</code> (Obrigatório!)</h2>
+<pre>ip route get 172.16.1.10      # TEM de dizer: via NET0.254 dev if_e1 src NET0.1 (prova que NÃO sai por if_mng!)
+ping -c 2 NET0.254            # 1. tuxY4.e1 (ttl=64)
+ping -c 2 NET1.253            # 2. tuxY4.e2 (ttl=64)
+ping -c 2 NET1.1              # 3. tuxY2    (ttl=63 -> passou 1 router)
+ping -c 2 NET1.254            # 4. RC.e2    (ttl=63)
+ping -c 2 172.16.1.10         # 5. FTP      (ttl=62 -> passou 2 routers + NAT!)
+traceroute -n 172.16.1.10     # 3 saltos: 1: NET0.254 -> 2: NET1.254 -> 3: 172.16.1.10
+getent hosts ftp.netlab.fe.up.pt   # TEM de devolver 172.16.1.10
+# Plano B se DNS falhar: echo "172.16.1.10 ftp.netlab.fe.up.pt" | sudo tee -a /etc/hosts</pre>
+
+<h2>Passo 6 — Compilar e Demonstrar <code>./download</code> + Wireshark (em <code>tuxY3</code>)</h2>
+<pre>mkdir -p ~/demo &amp;&amp; cd ~/demo
+unzip lab2_download.zip &amp;&amp; make             # (Fallback gcc: make CFLAGS="-Wall -Wextra -O2")
+# Abrir Wireshark em if_e1 com filtro: ftp || ftp-data   (ou: tcp)
+./download ftp://ftp.netlab.fe.up.pt/pub/teste.txt &amp;&amp; cat teste.txt
+./download ftp://rcom:rcom@ftp.netlab.fe.up.pt/var/ftp/pipe.txt &amp;&amp; cat pipe.txt
+./download ftp://ftp.netlab.fe.up.pt/pub/nao_existe.txt       # Mostra erro 550 com fase [RETR]
+# Se interromperes o ISO com Ctrl+C:  rm -f .download_tmp_*</pre>
+
+<h2>Troubleshooting Rápido (Se Algo Falhar na Hora)</h2>
+<table>
+  <thead><tr><th>Sintoma</th><th>Causa Provável</th><th>Correção Imediata</th></tr></thead>
+  <tbody>
+    <tr><td>IP desaparece passados 5 s</td><td>NetworkManager ativo</td><td><code>sudo nmcli device set if_e1 managed no</code> e voltar a pôr IP</td></tr>
+    <tr><td><code>ping</code> funciona mas Wireshark em <code>if_e1</code> vazio</td><td>A sair por <code>if_mng</code>!</td><td><code>ip route get 172.16.1.10</code> &rarr; falta <code>ip route replace 172.16.1.0/24 via NET0.254</code></td></tr>
+    <tr><td><code>tuxY3</code> pinga <code>tuxY4</code> mas não <code>tuxY2</code></td><td>Forwarding ou rota de volta</td><td>Em <code>tuxY4</code>: <code>ip_forward=1</code> + <code>iptables -P FORWARD ACCEPT</code>; ver rota em <code>tuxY2</code></td></tr>
+    <tr><td><code>tuxY3</code> pinga <code>RC</code> mas não <code>172.16.1.10</code></td><td>NAT ou rota no RC</td><td>No <code>RC</code>: <code>/ip firewall nat print</code> (masquerade em <code>ether1</code>) + rota <code>NET0.0/24 &rarr; NET1.253</code></td></tr>
+    <tr><td><code>/ping 172.16.1.254</code> falha no próprio RC</td><td>Cabo uplink <code>ETH1</code></td><td>Trocar tomada do cabo <code>ETH1</code> no patch panel (<code>PY.24</code> / <code>PY.12</code>)</td></tr>
+  </tbody>
+</table>
+
+<h2>Respostas Curtas às Perguntas Clássicas do Professor</h2>
+<table>
+  <thead><tr><th style="width:36%;">Pergunta</th><th>Resposta Direta</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Como provas que sai pela bancada e não por <code>if_mng</code>?</strong></td><td><code>ip route get 172.16.1.10</code> mostra <code>dev if_e1</code>, <code>traceroute</code> mostra 3 saltos (<code>tuxY4 &rarr; RC &rarr; FTP</code>), <code>ping</code> dá <code>ttl=62</code> e o Wireshark em <code>if_e1</code> captura o FTP.</td></tr>
+    <tr><td><strong>O que muda num pacote ao passar pelo router <code>tuxY4</code>?</strong></td><td>Os <strong>IPs mantêm-se iguais</strong> fim-a-fim; os <strong>MACs mudam</strong> em cada salto; o <strong>TTL desce 1</strong> (<code>64 &rarr; 63</code>).</td></tr>
+    <tr><td><strong>O que faz o NAT e o que acontece se o desligares?</strong></td><td>Troca o IP privado interno (<code>NET0.1</code>) pelo IP de uplink do RC (<code>172.16.1.Y9</code>). Sem NAT há <strong>100% perda</strong> porque os routers do lab não têm rota de volta para <code>NET0.0/24</code>.</td></tr>
+    <tr><td><strong>O que é o ICMP Redirect (Exp. 4)?</strong></td><td>Se <code>tuxY2</code> enviar para <code>NET0</code> via <code>RC</code>, o <code>RC</code> recebe e reenvia pela mesma <code>bridgeY1</code> para <code>tuxY4</code>, avisando <code>tuxY2</code> para falar direto ao <code>tuxY4</code> (poupa 1 salto).</td></tr>
+    <tr><td><strong>Quantos domínios de broadcast existem?</strong></td><td><strong>Dois</strong> (<code>bridgeY0</code> e <code>bridgeY1</code>), isolados em Camada 2 pelo switch e ligados em Camada 3 pelo <code>tuxY4</code>.</td></tr>
+    <tr><td><strong>Porquê 2 sockets TCP e modo Passivo (<code>PASV</code>) no FTP?</strong></td><td>1 socket de <strong>controlo</strong> (porto 21, comandos/códigos) + 1 socket de <strong>dados</strong> (porto <code>p1*256+p2</code> do <code>227</code>). Passivo porque o cliente inicia ambas as ligações, funcionando atrás de NAT.</td></tr>
+    <tr><td><strong>Porquê <code>TYPE I</code> e leitura byte a byte em <code>read_ftp_reply()</code>?</strong></td><td><code>TYPE I</code> ativa modo binário (sem alterar bytes). Byte a byte suporta respostas multi-linha (<code>DDD-</code> até <code>DDD </code>) sem consumir bytes da resposta seguinte.</td></tr>
+    <tr><td><strong>Como suportam ficheiros &gt;4 GB e erros a meio (<code>426</code>)?</strong></td><td><code>_FILE_OFFSET_BITS 64</code> + blocos 64 KB; escreve em ficheiro temporário (<code>mkstemp</code>), valida tamanho do <code>150</code> e só faz <code>rename()</code> após <code>226</code>/<code>250</code> (não destrói ficheiros existentes).</td></tr>
+    <tr><td><strong>Porquê o <code>550</code> seguido de retry no <code>rcom:rcom</code>?</strong></td><td>O ProFTPD autenticado exige caminho absoluto <code>/var/ftp/pipe.txt</code>; o cliente deteta <code>550</code>, abre novo <code>PASV</code> e repete automaticamente com <code>RETR /var/ftp/pipe.txt</code>.</td></tr>
+    <tr><td><strong>Porquê o débito caiu ~44% na Exp. 6?</strong></td><td>O 2.º download em <code>tuxY2</code> partilha o caminho comum (FTP &harr; RC &harr; <code>bridgeY1</code>), levando o controlo de congestão TCP a reduzir a taxa em <code>tuxY3</code> (<code>522,6 &rarr; 292,5 &rarr; 511,3 Mbps</code>).</td></tr>
+  </tbody>
+</table>
+
+</body>
+</html>

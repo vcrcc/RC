@@ -1,0 +1,193 @@
+========================================================================
+  RCOM LAB 2 — COMANDOS PRONTOS A COPIAR E COLAR (DEMO)
+  Substitui:
+    Y    = numero da bancada (ex: 5 ou 6)
+    NET0 = 3 primeiros octetos da bridgeY0 (ex: 172.16.80)
+    NET1 = 3 primeiros octetos da bridgeY1 (ex: 172.16.81)
+========================================================================
+
+------------------------------------------------------------------------
+0. LIMPAR OS 3 TUXES (SE PRECISARES, OU FAZ 'sudo reboot')
+------------------------------------------------------------------------
+sudo nmcli device set if_e1 managed no
+sudo nmcli device set if_e2 managed no
+sudo ip addr flush dev if_e1
+sudo ip addr flush dev if_e2
+sudo ip neigh flush dev if_e1
+sudo ip neigh flush dev if_e2
+sudo ip link set if_e1 down
+sudo ip link set if_e2 down
+sudo sysctl -w net.ipv4.ip_forward=0
+sudo iptables -F FORWARD
+sudo iptables -t nat -F
+ip route
+
+------------------------------------------------------------------------
+1. SWITCH BRANCO (MikroTik CRS326 - via GTKTerm /dev/ttyS0 115200 8N1)
+   Login: admin (password vazia)
+   Ver portas ativas (sem 'I'): /interface bridge port print brief
+   Substitui etherA..etherE pelas 5 portas reais ligadas!
+------------------------------------------------------------------------
+/interface bridge print
+/interface bridge port print brief
+
+/interface bridge add name=bridgeY0
+/interface bridge add name=bridgeY1
+
+/interface bridge port remove [find interface=etherA]
+/interface bridge port remove [find interface=etherB]
+/interface bridge port remove [find interface=etherC]
+/interface bridge port remove [find interface=etherD]
+/interface bridge port remove [find interface=etherE]
+
+# bridgeY0: TUXY3 E1 (etherA) + TUXY4 E1 (etherB)
+/interface bridge port add bridge=bridgeY0 interface=etherA
+/interface bridge port add bridge=bridgeY0 interface=etherB
+
+# bridgeY1: TUXY2 E1 (etherC) + TUXY4 E2 (etherD) + RC ETH2 (etherE)
+/interface bridge port add bridge=bridgeY1 interface=etherC
+/interface bridge port add bridge=bridgeY1 interface=etherD
+/interface bridge port add bridge=bridgeY1 interface=etherE
+
+/interface bridge port print brief
+
+------------------------------------------------------------------------
+2. TUX Y3 (Cliente FTP — bridgeY0, NET0.1)
+------------------------------------------------------------------------
+sudo nmcli device set if_e1 managed no
+sudo nmcli device set if_e2 managed no
+sudo ip addr flush dev if_e1
+sudo ip addr flush dev if_e2 && sudo ip link set if_e2 down
+sudo ip addr add NET0.1/24 dev if_e1
+sudo ip link set if_e1 up
+sudo ip route replace NET1.0/24 via NET0.254
+sudo ip route replace 172.16.1.0/24 via NET0.254
+echo "nameserver 10.227.20.3" | sudo tee /etc/resolv.conf
+
+------------------------------------------------------------------------
+3. TUX Y4 (Router Linux — if_e1=NET0.254, if_e2=NET1.253)
+------------------------------------------------------------------------
+sudo nmcli device set if_e1 managed no
+sudo nmcli device set if_e2 managed no
+sudo ip addr flush dev if_e1
+sudo ip addr flush dev if_e2
+sudo ip addr add NET0.254/24 dev if_e1
+sudo ip addr add NET1.253/24 dev if_e2
+sudo ip link set if_e1 up
+sudo ip link set if_e2 up
+sudo sysctl -w net.ipv4.ip_forward=1
+sudo sysctl -w net.ipv4.icmp_echo_ignore_broadcasts=0
+sudo iptables -P FORWARD ACCEPT
+sudo iptables -F FORWARD
+sudo iptables -t nat -F
+sudo ip route replace 172.16.1.0/24 via NET1.254
+echo "nameserver 10.227.20.3" | sudo tee /etc/resolv.conf
+
+------------------------------------------------------------------------
+4. TUX Y2 (Vizinho em bridgeY1 — NET1.1)
+------------------------------------------------------------------------
+sudo nmcli device set if_e1 managed no
+sudo nmcli device set if_e2 managed no
+sudo ip addr flush dev if_e1
+sudo ip addr flush dev if_e2 && sudo ip link set if_e2 down
+sudo ip addr add NET1.1/24 dev if_e1
+sudo ip link set if_e1 up
+sudo ip route replace NET0.0/24 via NET1.253
+sudo ip route replace 172.16.1.0/24 via NET1.254
+echo "nameserver 10.227.20.3" | sudo tee /etc/resolv.conf
+
+------------------------------------------------------------------------
+5. ROUTER PRETO RC (MikroTik RB3011 - via GTKTerm em ROUTER CONS)
+   NAO fazer reset por rotina! Ver primeiro o que la esta:
+------------------------------------------------------------------------
+/interface bridge port remove [find interface=ether2]
+/ip address print
+/ip route print
+/ip firewall nat print
+
+# (Se houver IPs/rotas antigas em ether1/ether2, apaga com:
+#  /ip address remove <id>  e  /ip route remove <id>)
+
+/ip address add address=172.16.1.Y9/24 interface=ether1
+/ip address add address=NET1.254/24 interface=ether2
+/ip route add dst-address=0.0.0.0/0 gateway=172.16.1.254
+/ip route add dst-address=NET0.0/24 gateway=NET1.253
+
+# SO corre a linha abaixo se /ip firewall nat print NAO tiver masquerade ativa!
+# (Se tiver uma desativada com X, faz: /ip firewall nat enable 0)
+/ip firewall nat add chain=srcnat action=masquerade out-interface=ether1
+
+# Testar logo a partir do RC:
+/ping 172.16.1.254 count=2
+/ping 172.16.1.10 count=2
+/ping NET0.1 count=2
+
+------------------------------------------------------------------------
+6. VERIFICACAO DE CONECTIVIDADE (em TUX Y3)
+------------------------------------------------------------------------
+# 1) PROVAR que sai pela bancada (if_e1) e NAO por if_mng:
+ip route get 172.16.1.10
+
+# 2) Ping salto a salto:
+ping -c 2 NET0.254
+ping -c 2 NET1.253
+ping -c 2 NET1.1
+ping -c 2 NET1.254
+ping -c 2 172.16.1.10
+
+# 3) Confirmar 3 saltos reais (tuxY4 -> RC -> FTP):
+traceroute -n 172.16.1.10
+
+# 4) Confirmar DNS:
+getent hosts ftp.netlab.fe.up.pt
+
+# PLANO B (se o DNS falhar):
+# echo "172.16.1.10 ftp.netlab.fe.up.pt" | sudo tee -a /etc/hosts
+
+------------------------------------------------------------------------
+7. COMPILAR E CORRER O CLIENTE FTP (em TUX Y3)
+------------------------------------------------------------------------
+mkdir -p ~/demo && cd ~/demo
+# Copiar lab2_download.zip (submetido no Moodle) para ~/demo
+unzip lab2_download.zip
+make
+# (Fallback se -Werror der erro num gcc diferente: make CFLAGS="-Wall -Wextra -O2")
+
+# Download anonimo:
+./download ftp://ftp.netlab.fe.up.pt/pub/teste.txt
+cat teste.txt
+
+./download ftp://ftp.netlab.fe.up.pt/pipe.txt
+wc -c pipe.txt
+
+# Download autenticado (rcom:rcom):
+./download ftp://rcom:rcom@ftp.netlab.fe.up.pt/var/ftp/pipe.txt
+cat pipe.txt
+
+# Teste de erro (550):
+./download ftp://ftp.netlab.fe.up.pt/pub/nao_existe.txt
+
+# Se interromperes o ISO com Ctrl+C, limpa o temporario oculto:
+rm -f .download_tmp_*
+
+------------------------------------------------------------------------
+8. EXTRAS (SE O PROFESSOR PEDIR PARA TESTAR NA HORA)
+------------------------------------------------------------------------
+# Desligar / ligar NAT no RC:
+/ip firewall nat disable 0
+/ip firewall nat enable 0
+
+# Testar ICMP Redirect em TUX Y2 (trocar gateway para RC):
+sudo sysctl -w net.ipv4.conf.all.accept_redirects=0
+sudo sysctl -w net.ipv4.conf.if_e1.accept_redirects=0
+sudo ip route replace NET0.0/24 via NET1.254
+# Voltar ao normal:
+sudo sysctl -w net.ipv4.conf.all.accept_redirects=1
+sudo sysctl -w net.ipv4.conf.if_e1.accept_redirects=1
+sudo ip route replace NET0.0/24 via NET1.253
+
+# Filtros Wireshark (captura em if_e1):
+#   ftp || ftp-data
+#   tcp
+#   arp || icmp
+#   dns

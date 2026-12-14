@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<title>Folha 1 — Comandos de Terminal e Explicação (RCOM Lab 2)</title>
+<style>
+  @page { size: A4 portrait; margin: 9mm 10mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Liberation Sans", Arial, sans-serif; font-size: 9pt; line-height: 1.25; color: #111; margin: 0; }
+  h1 { font-size: 13pt; margin: 0 0 2pt 0; color: #1B365D; border-bottom: 1.8pt solid #1B365D; padding-bottom: 3pt; }
+  .sub { font-size: 8.2pt; color: #475569; margin: 0 0 6pt 0; }
+  h2 { font-size: 10pt; margin: 7pt 0 3pt 0; color: #fff; background: #1B365D; padding: 2.5pt 6pt; border-radius: 2pt; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 4pt; font-size: 8.4pt; }
+  th, td { border: 0.6pt solid #CBD5E1; padding: 2.5pt 5pt; text-align: left; vertical-align: top; }
+  th { background: #EEF4FA; color: #1B365D; font-weight: bold; }
+  code { font-family: "Liberation Mono", Consolas, monospace; font-size: 8pt; background: #F1F5F9; padding: 0.5pt 2.5pt; border-radius: 2pt; color: #0F172A; }
+  .cmd { width: 52%; }
+  .exp { width: 48%; }
+  .tip { background: #FEF3C7; border-left: 2.5pt solid #D97706; padding: 3pt 6pt; font-size: 8.2pt; margin: 4pt 0; }
+</style>
+</head>
+<body>
+
+<h1>RCOM Lab 2 — Folha 1: Dicionário de Comandos de Terminal</h1>
+<p class="sub">Referência rápida para a Apresentação / Demo &bull; Substitui <code>Y</code> = bancada, <code>NET0</code> = prefixo bridgeY0 (ex. <code>172.16.80</code>), <code>NET1</code> = prefixo bridgeY1 (ex. <code>172.16.81</code>).</p>
+
+<h2>1. Comandos Linux — Interfaces, IPs e Limpeza (tuxY3, tuxY4, tuxY2)</h2>
+<table>
+  <thead><tr><th class="cmd">Comando</th><th class="exp">O que faz / Porquê usar</th></tr></thead>
+  <tbody>
+    <tr><td><code>sudo nmcli device set if_e1 managed no</code></td><td>Desliga o NetworkManager em <code>if_e1</code> (repetir para <code>if_e2</code>). <strong>Obrigatório</strong>: senão o Linux apaga os IPs manuais passados segundos.</td></tr>
+    <tr><td><code>sudo ip addr flush dev if_e1</code></td><td>Apaga todos os IPs e rotas antigas dessa interface (limpeza de turmas anteriores).</td></tr>
+    <tr><td><code>sudo ip addr add NET0.1/24 dev if_e1</code></td><td>Atribui o endereço IPv4 e máscara <code>/24</code> (<code>255.255.255.0</code>) à interface.</td></tr>
+    <tr><td><code>sudo ip link set if_e1 up</code> / <code>down</code></td><td>Liga (<code>up</code>) ou desliga (<code>down</code>) a interface de rede.</td></tr>
+    <tr><td><code>sudo ip neigh flush dev if_e1</code></td><td>Limpa a cache ARP da interface (obriga a fazer novo ARP Request).</td></tr>
+    <tr><td><code>sudo ip route replace 172.16.1.0/24 via NET0.254</code></td><td>Adiciona/atualiza rota estática: para alcançar <code>172.16.1.0/24</code>, envia ao gateway <code>NET0.254</code>.</td></tr>
+    <tr><td><code>echo "nameserver 10.227.20.3" | sudo tee /etc/resolv.conf</code></td><td>Configura o servidor DNS interno do NetLab (traduz <code>ftp.netlab.fe.up.pt &rarr; 172.16.1.10</code>).</td></tr>
+    <tr><td><code>sudo reboot</code></td><td>Reinicia o PC Linux e limpa tudo (IPs, rotas, ARP, iptables). Depois voltar a correr <code>managed no</code>!</td></tr>
+  </tbody>
+</table>
+
+<h2>2. Comandos Linux — Router em tuxY4 e ICMP Redirect em tuxY2</h2>
+<table>
+  <thead><tr><th class="cmd">Comando</th><th class="exp">O que faz / Porquê usar</th></tr></thead>
+  <tbody>
+    <tr><td><code>sudo sysctl -w net.ipv4.ip_forward=1</code></td><td>Ativa encaminhamento IPv4 no kernel (transforma o <code>tuxY4</code> num Router Linux).</td></tr>
+    <tr><td><code>sudo sysctl -w net.ipv4.icmp_echo_ignore_broadcasts=0</code></td><td>Permite responder a pings de broadcast (<code>ping -b</code>).</td></tr>
+    <tr><td><code>sudo iptables -P FORWARD ACCEPT</code></td><td>Define política <code>ACCEPT</code> para tráfego encaminhado (o Docker mete <code>DROP</code> por omissão!).</td></tr>
+    <tr><td><code>sudo iptables -F FORWARD &amp;&amp; sudo iptables -t nat -F</code></td><td>Limpa regras antigas de firewall/NAT Linux que outra turma possa ter deixado.</td></tr>
+    <tr><td><code>sudo sysctl -w net.ipv4.conf.all.accept_redirects=0</code><br><code>sudo sysctl -w net.ipv4.conf.if_e1.accept_redirects=0</code></td><td>Impede o <code>tuxY2</code> de aceitar ICMP Redirects do <code>RC</code> (pôr a <code>1</code> para aceitar e poupar 1 salto).</td></tr>
+  </tbody>
+</table>
+
+<h2>3. Switch Branco MikroTik (CRS326) — via GTKTerm (<code>/dev/ttyS0</code>, 115200 8N1, user <code>admin</code>)</h2>
+<table>
+  <thead><tr><th class="cmd">Comando RouterOS</th><th class="exp">O que faz / Porquê usar</th></tr></thead>
+  <tbody>
+    <tr><td><code>/interface bridge print</code></td><td>Lista as bridges já existentes no switch.</td></tr>
+    <tr><td><code>/interface bridge port print brief</code></td><td>Mostra em que bridge está cada porta e quais estão ligadas (sem flag <code>I</code> = ativa).</td></tr>
+    <tr><td><code>/interface bridge add name=bridgeY0</code></td><td>Cria uma nova bridge (domínio de broadcast isolado em Camada 2). Repetir para <code>bridgeY1</code>.</td></tr>
+    <tr><td><code>/interface bridge port remove [find interface=etherX]</code></td><td>Remove a porta <code>etherX</code> da bridge default antes de a mover.</td></tr>
+    <tr><td><code>/interface bridge port add bridge=bridgeY0 interface=etherX</code></td><td>Associa a porta física <code>etherX</code> à bridge desejada (<code>bridgeY0</code> ou <code>bridgeY1</code>).</td></tr>
+  </tbody>
+</table>
+
+<h2>4. Router Preto MikroTik (RC, RB3011) — via GTKTerm em <code>ROUTER CONS</code></h2>
+<table>
+  <thead><tr><th class="cmd">Comando RouterOS</th><th class="exp">O que faz / Porquê usar</th></tr></thead>
+  <tbody>
+    <tr><td><code>/interface bridge port remove [find interface=ether2]</code></td><td>Garante que <code>ether2</code> está livre como porta roteada (fora da bridge interna do RC).</td></tr>
+    <tr><td><code>/ip address print</code> / <code>/ip route print</code> / <code>/ip firewall nat print</code></td><td>Inspeciona IPs, rotas e NAT atuais <strong>antes</strong> de alterar (NÃO fazer reset ao RC por rotina!).</td></tr>
+    <tr><td><code>/ip address remove &lt;id&gt;</code> / <code>/ip route remove &lt;id&gt;</code></td><td>Remove um IP ou rota antiga de outra turma pelo número <code>&lt;id&gt;</code> mostrado no <code>print</code>.</td></tr>
+    <tr><td><code>/ip address add address=172.16.1.Y9/24 interface=ether1</code></td><td>Configura o IP de uplink do RC na rede do laboratório (<code>ether1</code>).</td></tr>
+    <tr><td><code>/ip address add address=NET1.254/24 interface=ether2</code></td><td>Configura o IP do RC na tua sub-rede <code>bridgeY1</code> (<code>ether2</code>).</td></tr>
+    <tr><td><code>/ip route add dst-address=0.0.0.0/0 gateway=172.16.1.254</code></td><td>Rota por omissão do RC para o gateway da rede do laboratório.</td></tr>
+    <tr><td><code>/ip route add dst-address=NET0.0/24 gateway=NET1.253</code></td><td>Rota estática para devolver respostas ao <code>tuxY3</code> (sub-rede <code>NET0</code>) via <code>tuxY4</code>.</td></tr>
+    <tr><td><code>/ip firewall nat add chain=srcnat action=masquerade out-interface=ether1</code></td><td>Ativa Source NAT (traduz <code>NET0.1 &rarr; 172.16.1.Y9</code>). Só adicionar se não existir já no <code>nat print</code>!</td></tr>
+    <tr><td><code>/ip firewall nat disable 0</code> / <code>enable 0</code></td><td>Desliga ou liga o NAT (para demonstrar que sem NAT há 100% de perda).</td></tr>
+    <tr><td><code>/ping 172.16.1.254 count=2</code> / <code>/ping NET0.1 count=2</code></td><td>Testa conectividade diretamente a partir do RC (uplink e interior da bancada).</td></tr>
+  </tbody>
+</table>
+
+<h2>5. Diagnóstico, Provas para o Professor, Wireshark e Cliente FTP</h2>
+<table>
+  <thead><tr><th class="cmd">Comando</th><th class="exp">O que prova / O que ler no output</th></tr></thead>
+  <tbody>
+    <tr><td><code>ip route get 172.16.1.10</code></td><td><strong>PROVA CRÍTICA:</strong> tem de dizer <code>via NET0.254 dev if_e1</code> (prova que NÃO sai por <code>if_mng</code>!).</td></tr>
+    <tr><td><code>route -n</code> (ou <code>ip route</code>)</td><td>Tabela de encaminhamento: <code>U</code> = ativa, <code>G</code> = usa gateway, <code>0.0.0.0</code> = rede direta.</td></tr>
+    <tr><td><code>arp -n</code> (ou <code>ip neigh</code>)</td><td>Tabela ARP (IP &harr; MAC). <code>REACHABLE</code> = ok; <code>INCOMPLETE</code> = sem resposta na rede.</td></tr>
+    <tr><td><code>ping -c 2 172.16.1.10</code></td><td>Confirma conectividade e saltos via TTL: <code>ttl=64</code> (mesma rede), <code>ttl=63</code> (1 router), <code>ttl=62</code> (2 routers: <code>tuxY4</code>+<code>RC</code>).</td></tr>
+    <tr><td><code>traceroute -n 172.16.1.10</code></td><td>Mostra os 3 saltos reais: <code>1: NET0.254</code> &rarr; <code>2: NET1.254</code> &rarr; <code>3: 172.16.1.10</code>.</td></tr>
+    <tr><td><code>getent hosts ftp.netlab.fe.up.pt</code></td><td>Confirma DNS: tem de devolver <code>172.16.1.10</code>. (Plano B: adicionar a <code>/etc/hosts</code>).</td></tr>
+    <tr><td><code>unzip lab2_download.zip &amp;&amp; make</code></td><td>Extrai e compila <code>./download</code> (fallback se gcc reclamar: <code>make CFLAGS="-Wall -Wextra -O2"</code>).</td></tr>
+    <tr><td><code>./download ftp://ftp.netlab.fe.up.pt/pub/teste.txt</code></td><td>Download anónimo (6 B). Autenticado: <code>./download ftp://rcom:rcom@ftp.netlab.fe.up.pt/var/ftp/pipe.txt</code>.</td></tr>
+    <tr><td><code>rm -f .download_tmp_*</code></td><td>Limpa ficheiro temporário oculto caso interrompas o ISO com <code>Ctrl+C</code>.</td></tr>
+    <tr><td>Wireshark em <code>if_e1</code>: <code>ftp || ftp-data</code> ou <code>tcp</code></td><td>Mostra as 2 ligações TCP (controlo porto 21 + dados porto <code>p1*256+p2</code> do <code>227</code>). Outros filtros: <code>arp || icmp</code>, <code>dns</code>.</td></tr>
+  </tbody>
+</table>
+
+<div class="tip">
+  <strong>Códigos FTP essenciais no terminal:</strong> <code>220</code> pronto &bull; <code>331</code> pede pass &bull; <code>230</code> login ok &bull; <code>200</code> <code>TYPE I</code> ok &bull; <code>227</code> PASV <code>(h1,h2,h3,h4,p1,p2)</code> &rArr; <code>porta = p1*256+p2</code> &bull; <code>150</code>/<code>125</code> inicia dados &bull; <code>226</code> concluído &bull; <code>221</code> QUIT &bull; <code>550</code> ficheiro não encontrado (aciona retry <code>RETR /path</code>) &bull; <code>530</code> login inválido &bull; <code>426</code> abortado.
+</div>
+
+</body>
+</html>

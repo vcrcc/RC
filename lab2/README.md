@@ -7,7 +7,7 @@ Simple FTP client in C implementing **RFC 959** (Passive Mode, Binary transfer) 
 ```bash
 make          # builds ./download with -Wall -Wextra -Werror -O2
 make asan     # builds ./download_asan with AddressSanitizer + UBSan
-make zip      # generates lab2_download.zip (download.c + Makefile) for Moodle
+make zip      # generates lab2_download.zip (download.c, Makefile, README.md) for Moodle
 make clean    # removes build artifacts
 ```
 
@@ -25,7 +25,9 @@ gcc -Wall -Wextra -Werror -O2 download.c -o download
 
 - When `<user>:<password>@` is omitted, defaults to `anonymous` / `anonymous@`.
 - Saves the downloaded file with its basename in the current working directory (CWD).
-- On failure, prints the failing phase (`[URL Parse]`, `[DNS Resolution]`, `[Control Connection]`, `[Greeting]`, `[Login USER]`, `[Login PASS]`, `[TYPE I]`, `[Passive Mode]`, `[Data Connection]`, `[RETR]`, `[Data Transfer]`, `[File Save]`, `[Transfer Complete]`) and removes the temporary file without touching any pre-existing local file.
+- On failure, prints the failing phase (`[URL Parse]`, `[DNS Resolution]`, `[Control Connection]`, `[Greeting]`, `[Login USER]`, `[Login PASS]`, `[TYPE I]`, `[Passive Mode]`, `[PASV]`, `[Data Connection]`, `[RETR]`, `[Data Transfer]`, `[File Save]`, `[Transfer Complete]`) and removes the temporary file without touching any pre-existing local file.
+- Socket and protocol helpers may also report `[TCP Connect]`, `[FTP Reply]`, or `[FTP Send]`.
+- Interrupting a download with Ctrl+C or SIGTERM may leave a hidden `.download_tmp_*` file in the current working directory.
 
 ## Examples
 
@@ -35,7 +37,6 @@ gcc -Wall -Wextra -Werror -O2 download.c -o download
 ./download ftp://ftp.netlab.fe.up.pt/pub/teste.txt
 ./download ftp://ftp.netlab.fe.up.pt/pub/ubuntu-26.04-desktop-amd64.iso
 ./download ftp://rcom:rcom@ftp.netlab.fe.up.pt/var/ftp/pipe.txt
-./download ftp://rcom:rcom@ftp.netlab.fe.up.pt/var/ftp/pub/pub/teste.txt   # Nota: no ProFTPD do NetLab sob rcom, /var/ftp/pub/teste.txt devolve 550; o caminho real tem pub/pub/
 ```
 
 ### Public Test Servers
